@@ -44,7 +44,6 @@ Every match, the robot repeats one loop: **drive** to a pollen cluster, **collec
 | **Drivetrain** | **Intake** | **Flower indexer** | **Turret and shooter** |
 | Four mecanum wheels on four 6000 RPM motors, with an IMU for field-relative driving. | An open guide and ramp funnel pollen from the floor into the robot using two 6000 RPM motors. | Five 48 mm Gecko wheels form the “flower”. A servo-driven plate moves the balls. | A 6000 RPM flywheel, adjustable hood, gear train and three Torque Servos aim and launch pollen. |
 
-![Top-down robot blueprint: four mecanum wheels at the corners, intake guide at the front, flower indexer in the middle, turret and shooter at the rear, with labeled callouts](docs/robot-guide/images/robot-blueprint.svg)
 
 **How the systems connect in the current code**
 
@@ -67,21 +66,12 @@ flowchart LR
 | `pollen_compression` | 3 mm | How much the main ball path squeezes a pollen ball. |
 | `pollen_compression_intake` | 5 mm | How much the intake squeezes a pollen ball for grip. |
 
-### Watch: BIOBUZZ robot overviews
-
-*Click a preview to watch the video on YouTube. README files cannot play YouTube players inside the page. The [HTML guide](docs/robot-guide/index.html) can play all 15 videos in the page.*
-
-| [![7759 Autonomous Prime · Behind the Bot](https://i.ytimg.com/vi/vOA4EMBCFhA/hqdefault.jpg)](https://www.youtube.com/watch?v=vOA4EMBCFhA) | [![FTC Starter Bot Overview (BIOBUZZ)](https://i.ytimg.com/vi/UXOh-F85t0o/hqdefault.jpg)](https://www.youtube.com/watch?v=UXOh-F85t0o) | [![How To Program a Mecanum Drivetrain](https://i.ytimg.com/vi/sFCO4du5IZk/hqdefault.jpg)](https://www.youtube.com/watch?v=sFCO4du5IZk) |
-|:---:|:---:|:---:|
-| **7759 Autonomous Prime · Behind the Bot**<br>FUN Robotics Network — a BIOBUZZ robot with intake, transfer, turret and shooter breakdowns. | **FTC Starter Bot Overview (BIOBUZZ™)**<br>goBILDA — official season overview with ground intake and hopper concepts. | **How To Program a Mecanum Drivetrain**<br>Brogan M. Pratt — the Java math behind the code in this repository. |
-
 ---
 
 ## Drivetrain
 
 Four independent wheels let the robot move forward, strafe sideways and rotate at the same time. The IMU adds a **field-relative** mode, so the sticks stay aligned with the field after the robot turns.
 
-![CAD view of the indexer and drivetrain assembly on the green frame, showing mecanum wheels, the front intake guide and the flower indexer](docs/robot-guide/images/indexer-drivetrain.png)
 
 *CAD view of the **indexer and drivetrain** assembly. The drive wheels sit at the four corners; the intake and flower occupy the middle.*
 
@@ -119,8 +109,6 @@ output   = maxSpeed × raw / maxPower
 
 **Robot-relative** is the default mode. Push the stick forward, and the robot moves toward its own nose. **Field-relative** is active while you hold the **left bumper**. Push the stick forward, and the robot moves toward the far wall, no matter which way the robot faces.
 
-![Two diagrams comparing robot-relative drive, where pushing forward moves toward the robot's nose, and field-relative drive, where pushing forward always moves toward the far wall](docs/robot-guide/images/field-vs-robot-relative.svg)
-
 The field-relative method rotates the stick vector by the robot yaw from the IMU, then passes it to the normal mecanum mixer:
 
 ```java
@@ -135,23 +123,13 @@ static double[] toRobotRelative(double forward, double right, double yawRadians)
 
 > **Drive states:** `update()` picks `IDLE`, `ROBOT_RELATIVE` or `FIELD_RELATIVE` every loop. Stick values below 0.05 count as zero. The old telemetry mismatch is fixed: the text and the code now agree.
 
-### Watch: mecanum drive explained
-
-| [![Field-Centric Drive Explained for FTC Robots](https://i.ytimg.com/vi/Sotr52xJRUs/hqdefault.jpg)](https://www.youtube.com/watch?v=Sotr52xJRUs) | [![Robot Centric vs. Field Centric Drive](https://i.ytimg.com/vi/Ccdb-m7f6nQ/hqdefault.jpg)](https://www.youtube.com/watch?v=Ccdb-m7f6nQ) | [![Mecanum Drivetrain · Final Assembly](https://i.ytimg.com/vi/r7hnSRsAvHc/hqdefault.jpg)](https://www.youtube.com/watch?v=r7hnSRsAvHc) |
-|:---:|:---:|:---:|
-| **Field-Centric Drive Explained for FTC Robots**<br>Studica News — visual mecanum drive demo. | **Robot Centric vs. Field Centric Drive**<br>Loose Screws FTC — how the field-centric code works. | **Mecanum Drivetrain · Final Assembly**<br>REV Robotics — how a mecanum drivetrain goes together. |
-
 ---
 
 ## Intake and indexer
 
 The front of the robot is a wide, open **intake guide**. Two 6000 RPM motors pull pollen toward the center. There, the **flower** — five soft 48 mm Gecko wheels on a rotating plate — indexes balls and hands them to the ramp and shooter.
 
-![Ball path diagram: a pollen ball rolls from the field into the intake guide, through the rotating flower indexer, up the ramp, and out of the shooter and turret](docs/robot-guide/images/ball-path.svg)
-
 *The five stations of the ball path: field → intake guide → flower indexer → ramp → shooter and turret.*
-
-![Close-up CAD crop of the intake guide at the front of the robot, blue funnel plates, with Gecko wheels and the yellow flower mechanism behind it](docs/robot-guide/images/intake-indexer-closeup.png)
 
 *CAD close-up of the blue intake guide at the front, with Gecko wheels feeding toward the yellow flower assembly.*
 
@@ -168,12 +146,6 @@ The front of the robot is a wide, open **intake guide**. Two 6000 RPM motors pul
 |:---|:---|:---|
 | The open blue guide lines up the ball with the center of the robot. Two mirrored 6000 RPM motors give symmetric drive on both sides of the intake. | The flower holds five compliant Gecko wheels around a pulley. As the assembly turns, the wheels grip one pollen at a time and move it onto the ramp. The Torque Servo adjusts the flower plate. | The ramp raises the ball into the shooter. In the CAD, the whole path sits under the turret, so the ball travels a short distance before launch. |
 
-### Watch: BIOBUZZ intakes and indexers
-
-| [![A Pretty SWYFT Intake · FTC BIOBUZZ Ri30H](https://i.ytimg.com/vi/qBf7JqTULio/hqdefault.jpg)](https://www.youtube.com/watch?v=qBf7JqTULio) | [![Indexing Intake · Full Width](https://i.ytimg.com/vi/dwSMHCqFDyY/hqdefault.jpg)](https://www.youtube.com/watch?v=dwSMHCqFDyY) | [![Programming and Implementing Servos in FTC](https://i.ytimg.com/vi/s_4Xvi8vru4/hqdefault.jpg)](https://www.youtube.com/watch?v=s_4Xvi8vru4) |
-|:---:|:---:|:---:|
-| **A Pretty SWYFT Intake · FTC BIOBUZZ Ri30H**<br>SWYFT Robotics — 6000 RPM intake roller concept for this season. | **Indexing Intake · Full Width**<br>Lorentz Engineering — vectored intake wheels that also index. | **Programming and Implementing Servos in FTC**<br>goBILDA — useful for the flower’s Torque Servo. |
-
 ---
 
 ## Shooter and turret
@@ -188,27 +160,13 @@ The scoring module sits on top of the frame. One 6000 RPM motor spins a 96 mm Ho
 | **Servos** | 3× goBILDA Torque Servos (2 + 1 mirrored) with 2 Servo Hubs handle turret and hood motion. The shooter part studio also has a *servo spacer* and *S – Servo Gear (GB)* features. |
 | **Structure** | Two shooter main plates, shooter brace, hood brace, 3 mm shafts, 6× MR74zz bearings and 12× f410m assemblies. |
 
-![CAD render of the shooter and turret assembly: blue side plates, black flywheel at the top, yellow belt and pulley, curved hood, large blue turret gear ring on a green base plate](docs/robot-guide/images/shooter-turret.png)
-
 *CAD view of the **shooter/turret** assembly: flywheel between blue side plates, curved hood, and the big turret ring gear.*
-
-![Shooter and turret anatomy diagram: side view with flywheel, hood, motor and gearbox; top view with turret ring, gear teeth, three servos and rotation arrow](docs/robot-guide/images/shooter-anatomy.svg)
 
 *Left: side view of the flywheel and curved hood. Right: top view of the turret ring with three Torque Servos.*
 
 | ① Aim | ② Spin up | ③ Launch |
 |:---|:---|:---|
 | The turret ring turns the whole shooter assembly on the base plate. Three Torque Servos and the spur-gear train drive the rotation. | One 6000 RPM motor spins the 96 mm Hogback flywheel through 24T HTD5 pulleys and the 95T / 110T 2M belts. | The curved hood presses the ball against the flywheel and sets its launch angle. The adjustable hood lets that angle change between shots. |
-
-### Watch: flywheel shooters, hoods and control
-
-| [![BIOBUZZ Undershooter Prototype · Design, Tests & CAD](https://i.ytimg.com/vi/1hN3cKHTlFI/hqdefault.jpg)](https://www.youtube.com/watch?v=1hN3cKHTlFI) | [![How To Make Flywheel Shooters](https://i.ytimg.com/vi/Q_BKq6YykDY/hqdefault.jpg)](https://www.youtube.com/watch?v=Q_BKq6YykDY) |
-|:---:|:---:|
-| **BIOBUZZ Undershooter Prototype · Design, Tests & CAD**<br>Brogan M. Pratt — flywheel geometry and hood design for this season. | **How To Make Flywheel Shooters**<br>Brogan M. Pratt — single wheel, dual wheel, and hooded shooter layouts. |
-
-| [![REV Robotics · Shooter Prototyping](https://i.ytimg.com/vi/eHVtErHj9lg/hqdefault.jpg)](https://www.youtube.com/watch?v=eHVtErHj9lg) | [![PID Control Full Course · Flywheel Tuning](https://i.ytimg.com/vi/KVPdbWcAyUY/hqdefault.jpg)](https://www.youtube.com/watch?v=KVPdbWcAyUY) |
-|:---:|:---:|
-| **REV Robotics · Shooter Prototyping**<br>Gear reduction, motor testing and field tests for a flywheel shooter. | **PID Control Full Course · Flywheel Tuning**<br>Brogan M. Pratt — keep the flywheel at a repeatable RPM for consistent shots. |
 
 ---
 
@@ -291,12 +249,6 @@ The intake, indexer, shooter and turret names are new. Add them to the Robot Con
 | **2** | **Tune the set points.** Check the flower servo positions (`0.50` center is the safe start), the turret and hood limits, and the flywheel target. `TARGET_RPM = 4000` is measured at the motor shaft by the 28-tick encoder. |
 | **3** | **Tune the flywheel loop.** The code uses the SDK velocity PIDF with its default gains. If the speed is slow or oscillates, tune it with `shooterMotor.setVelocityPIDFCoefficients(p, i, d, f)` and telemetry or a dashboard. |
 | **4** | **Add autonomous later.** The state machine classes are ready to reuse in autonomous OpModes. |
-
-### Watch: FTC Java programming basics
-
-| [![TeleOp Program Structure](https://i.ytimg.com/vi/HurIL-iAeNc/hqdefault.jpg)](https://www.youtube.com/watch?v=HurIL-iAeNc) | [![PID Control in FTC · Tutorial #1](https://i.ytimg.com/vi/zrMFEw8qxLc/hqdefault.jpg)](https://www.youtube.com/watch?v=zrMFEw8qxLc) |
-|:---:|:---:|
-| **TeleOp Program Structure**<br>Brandon Pacewic — LinearOpMode init, loop, and gamepad pattern. | **PID Control in FTC · Tutorial #1**<br>Thermal Equilibrium — the control loop you will want for the flywheel. |
 
 ---
 
@@ -448,12 +400,12 @@ The Total Robot Assembly contains the two sub-assemblies. Expand them in Onshape
 | Robot-relative vs. field-relative drive (SVG) | [`docs/robot-guide/images/field-vs-robot-relative.svg`](docs/robot-guide/images/field-vs-robot-relative.svg) |
 | Five-station ball path (SVG) | [`docs/robot-guide/images/ball-path.svg`](docs/robot-guide/images/ball-path.svg) |
 | Shooter and turret anatomy (SVG) | [`docs/robot-guide/images/shooter-anatomy.svg`](docs/robot-guide/images/shooter-anatomy.svg) |
-| YouTube video previews (15 videos) | Shown in each section above and in the [HTML guide](docs/robot-guide/index.html) |
+| YouTube video previews (15 videos) | In the [HTML guide](docs/robot-guide/index.html) |
 
 **Sources and credits**
 - CAD images, part lists, quantities, feature names and design variables come from the Onshape document “bensalem ball juggler” (workspace *Main*), captured December 23, 2026.
 - Code details describe the state-machine TeamCode in this repository (updated after commit `61f4654`).
-- All 15 videos are hosted by YouTube and belong to their creators. The preview images are loaded from YouTube. Click a preview to watch the video on YouTube.
+- All 15 videos are hosted by YouTube and belong to their creators. In the HTML guide, the preview images are loaded from YouTube. Click a preview to watch the video on YouTube.
 - For in-page video playback, sliders and BOM search, serve the guide locally with `python -m http.server --directory docs/robot-guide 8000`, then open `http://localhost:8000`.
 
 ---
