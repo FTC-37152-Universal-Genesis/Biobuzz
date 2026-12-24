@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="330" viewBox="0 0 1120 330" role="img" aria-label="Animated ball path diagram: a pollen ball rolls from the field into the intake guide, through the rotating flower indexer, up the ramp, and out of the shooter and turret.">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+    <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8b8"/><stop offset=".55" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4ade80"/></marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="arrowYellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
+    <marker id="arrowWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6efe4"/></marker>
+    <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(126,255,196,.09)" stroke-width="1"/></pattern>
+  </defs>
+  <style>
+    .flow-dash{animation:dashmove 1.4s linear infinite}
+    @keyframes dashmove{to{stroke-dashoffset:-32}}
+    .spin-slow{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+    .spin-slow.rev{animation-direction:reverse;animation-duration:10s}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none !important}}
+  </style>
+<rect x="0" y="0" width="1120" height="330" rx="18" fill="#081612"/>
+
+          <rect x="0" y="0" width="1120" height="330" rx="20" fill="rgba(4,12,10,.45)"/>
+          <rect x="0" y="0" width="1120" height="330" rx="20" fill="url(#gridPat)"/>
+          <!-- stations background -->
+          <g fill="rgba(19,44,37,.6)" stroke="rgba(126,255,196,.14)">
+            <rect x="22" y="74" width="172" height="196" rx="18"/>
+            <rect x="212" y="74" width="176" height="196" rx="18"/>
+            <rect x="408" y="74" width="214" height="196" rx="18"/>
+            <rect x="642" y="74" width="150" height="196" rx="18"/>
+            <rect x="812" y="46" width="286" height="224" rx="18"/>
+          </g>
+          <!-- guide path -->
+          <path id="ballPath" d="M 86 190 L 300 190 L 520 190 C 610 190, 660 178, 730 174 L 840 168 C 900 164, 960 136, 1034 86" fill="none" stroke="rgba(126,255,196,.25)" stroke-width="2" stroke-dasharray="5 11" class="flow-dash"/>
+          <!-- station 1: field ball -->
+          <g transform="translate(92 176)">
+            <line x1="-52" y1="40" x2="56" y2="40" stroke="rgba(126,255,196,.35)" stroke-width="2" stroke-dasharray="4 4"/>
+            <g transform="translate(-8 -14)">
+              <circle r="23" fill="url(#ballGrad)"/>
+              <g fill="rgba(146,64,14,.55)"><circle cx="-8" cy="-7" r="3.4"/><circle cx="8" cy="-1" r="3.4"/><circle cx="-2" cy="10" r="3.4"/></g>
+            </g>
+          </g>
+          <!-- station 2: intake guide -->
+          <g transform="translate(300 150)">
+            <path d="M-66 -26 L-42 -26 L-28 34 L-66 46 Z" fill="rgba(56,189,248,.2)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M66 -26 L42 -26 L28 34 L66 46 Z" fill="rgba(56,189,248,.2)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <g class="spin-slow"><circle cx="-22" cy="4" r="17" fill="rgba(15,23,42,.9)" stroke="rgba(214,239,228,.5)" stroke-width="2"/><path d="M-22 -9v26M-35 4h26M-31 -5l18 18M-13 -5l-18 18" stroke="rgba(214,239,228,.45)" stroke-width="1.5"/></g>
+            <g class="spin-slow rev"><circle cx="22" cy="4" r="17" fill="rgba(15,23,42,.9)" stroke="rgba(214,239,228,.5)" stroke-width="2"/><path d="M22 -9v26M9 4h26M13 -5l18 18M31 -5l-18 18" stroke="rgba(214,239,228,.45)" stroke-width="1.5"/></g>
+          </g>
+          <!-- station 3: flower -->
+          <g transform="translate(515 170)">
+            <circle r="66" fill="rgba(250,204,21,.06)" stroke="rgba(250,204,21,.35)" stroke-width="1.6" stroke-dasharray="4 6"/>
+            <g class="spin-slow">
+              <g fill="#fde68a" stroke="#ca8a04" stroke-width="2">
+                <circle cx="0" cy="-42" r="14"/><circle cx="40" cy="-13" r="14"/><circle cx="25" cy="34" r="14"/><circle cx="-25" cy="34" r="14"/><circle cx="-40" cy="-13" r="14"/>
+              </g>
+            </g>
+            <circle r="18" fill="#facc15" stroke="#92400e" stroke-width="2.5"/>
+            <circle r="5" fill="#92400e"/>
+          </g>
+          <!-- station 4: ramp -->
+          <g transform="translate(716 170)">
+            <path d="M-56 44 L48 -40 L64 -40 L-40 44 Z" fill="rgba(56,189,248,.16)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M-30 40 L40 -18" stroke="rgba(126,255,196,.35)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <path d="M-46 -30 h60" stroke="rgba(214,239,228,.25)" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>
+          <!-- station 5: shooter/turret -->
+          <g transform="translate(936 150)">
+            <circle cx="0" cy="10" r="48" fill="rgba(96,165,250,.1)" stroke="rgba(167,139,250,.45)" stroke-width="1.8" stroke-dasharray="4 6"/>
+            <circle cx="14" cy="-6" r="34" fill="rgba(15,23,42,.92)" stroke="rgba(214,239,228,.65)" stroke-width="3"/>
+            <circle cx="14" cy="-6" r="34" fill="none" stroke="rgba(214,239,228,.28)" stroke-width="7" stroke-dasharray="3 7" class="spin-slow"/>
+            <circle cx="14" cy="-6" r="9" fill="#facc15" stroke="#92400e" stroke-width="2"/>
+            <path d="M-26 -34 C -4 -62, 42 -62, 62 -32" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-44 40 h60" stroke="rgba(167,139,250,.5)" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M110 -74 l30 -26" stroke="rgba(250,204,21,.7)" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>
+          <!-- animated balls -->
+          <g>
+            <g>
+              <circle r="12" fill="url(#ballGrad)"/>
+              <circle cx="-3" cy="-3" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="4" cy="1" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="0" cy="6" r="2" fill="rgba(146,64,14,.5)"/>
+              <animateMotion dur="6.4s" repeatCount="indefinite" begin="0s" rotate="0"><mpath href="#ballPath" xlink:href="#ballPath"/></animateMotion>
+            </g>
+            <g>
+              <circle r="12" fill="url(#ballGrad)"/>
+              <circle cx="-3" cy="-3" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="4" cy="1" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="0" cy="6" r="2" fill="rgba(146,64,14,.5)"/>
+              <animateMotion dur="6.4s" repeatCount="indefinite" begin="-2.1s" rotate="0"><mpath href="#ballPath" xlink:href="#ballPath"/></animateMotion>
+            </g>
+            <g>
+              <circle r="12" fill="url(#ballGrad)"/>
+              <circle cx="-3" cy="-3" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="4" cy="1" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="0" cy="6" r="2" fill="rgba(146,64,14,.5)"/>
+              <animateMotion dur="6.4s" repeatCount="indefinite" begin="-4.2s" rotate="0"><mpath href="#ballPath" xlink:href="#ballPath"/></animateMotion>
+            </g>
+          </g>
+          <!-- labels -->
+          <g text-anchor="middle">
+            <text x="108" y="302" font-size="15" font-weight="800" fill="#edf7f2">1 · Pollen on field</text>
+            <text x="108" y="320" font-size="11.5" fill="#9bb8ac">game piece</text>
+            <text x="300" y="302" font-size="15" font-weight="800" fill="#edf7f2">2 · Intake guide</text>
+            <text x="300" y="320" font-size="11.5" fill="#9bb8ac">funnel + 2× 6000 RPM motors</text>
+            <text x="515" y="302" font-size="15" font-weight="800" fill="#edf7f2">3 · Flower indexer</text>
+            <text x="515" y="320" font-size="11.5" fill="#9bb8ac">5× 48 mm Gecko wheels + servo</text>
+            <text x="717" y="302" font-size="15" font-weight="800" fill="#edf7f2">4 · Ramp</text>
+            <text x="717" y="320" font-size="11.5" fill="#9bb8ac">lift to shooter</text>
+            <text x="955" y="302" font-size="15" font-weight="800" fill="#edf7f2">5 · Shooter + turret</text>
+            <text x="955" y="320" font-size="11.5" fill="#9bb8ac">6000 RPM flywheel + hood</text>
+          </g>
+        
+</svg>

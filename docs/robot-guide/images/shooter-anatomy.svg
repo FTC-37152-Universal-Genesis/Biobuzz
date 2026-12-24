@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="380" viewBox="0 0 900 380" role="img" aria-label="Diagram of the shooter and turret anatomy: side view with flywheel, hood, motor and gearbox; top view with turret ring, gear teeth, three servos and rotation arrow.">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+    <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8b8"/><stop offset=".55" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4ade80"/></marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="arrowYellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
+    <marker id="arrowWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6efe4"/></marker>
+    <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(126,255,196,.09)" stroke-width="1"/></pattern>
+  </defs>
+  <style>
+    .flow-dash{animation:dashmove 1.4s linear infinite}
+    @keyframes dashmove{to{stroke-dashoffset:-32}}
+    .spin-slow{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+    .spin-slow.rev{animation-direction:reverse;animation-duration:10s}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none !important}}
+  </style>
+<rect x="0" y="0" width="900" height="380" rx="18" fill="#081612"/>
+
+          <rect x="0" y="0" width="900" height="380" rx="20" fill="rgba(4,12,10,.35)"/>
+          <!-- divider -->
+          <line x1="520" y1="26" x2="520" y2="354" stroke="rgba(126,255,196,.12)" stroke-dasharray="4 6"/>
+          <!-- ===== side view ===== -->
+          <text x="28" y="34" font-size="12" font-weight="800" fill="#d6efe4" letter-spacing="1.4">SIDE VIEW · FLYWHEEL + HOOD</text>
+          <!-- base and tower -->
+          <path d="M70 322 H 478" stroke="rgba(126,255,196,.5)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M108 322 L 132 262 L 418 262 L 442 322 Z" fill="rgba(56,189,248,.09)" stroke="rgba(56,189,248,.4)" stroke-width="2"/>
+          <!-- ring gear -->
+          <ellipse cx="270" cy="262" rx="150" ry="18" fill="none" stroke="rgba(167,139,250,.6)" stroke-width="8" stroke-dasharray="4 5"/>
+          <!-- turret support plates -->
+          <path d="M176 250 L214 122 H326 L364 250" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.55)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M214 122 H326" stroke="rgba(74,222,128,.55)" stroke-width="2.5"/>
+          <!-- motor -->
+          <rect x="128" y="176" width="46" height="52" rx="8" fill="#0f172a" stroke="rgba(214,239,228,.45)" stroke-width="2"/>
+          <circle cx="151" cy="202" r="12" fill="none" stroke="rgba(214,239,228,.35)" stroke-width="2"/>
+          <!-- belt/pulley -->
+          <path d="M172 190 H 240 M172 214 H 240" stroke="rgba(250,204,21,.55)" stroke-width="3" stroke-dasharray="5 4"/>
+          <!-- flywheel -->
+          <g transform="translate(300 150)">
+            <circle r="62" fill="rgba(15,23,42,.95)" stroke="rgba(214,239,228,.65)" stroke-width="3"/>
+            <circle r="62" fill="none" stroke="rgba(214,239,228,.3)" stroke-width="10" stroke-dasharray="3 8" class="spin-slow"/>
+            <circle r="20" fill="rgba(250,204,21,.85)" stroke="#92400e" stroke-width="2.5"/>
+            <circle r="5" fill="#92400e"/>
+          </g>
+          <!-- hood -->
+          <path d="M336 78 C 390 76, 438 104, 456 148" fill="none" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>
+          <path d="M364 108 C 400 110, 426 128, 438 158" fill="none" stroke="rgba(244,114,182,.45)" stroke-width="3" stroke-dasharray="5 4"/>
+          <!-- ball leaving -->
+          <g transform="translate(432 108)">
+            <circle r="13" fill="url(#ballGrad)"/>
+            <path d="M20 -12 L52 -42" stroke="rgba(250,204,21,.75)" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arrowYellow)"/>
+          </g>
+          <!-- callouts side -->
+          <g font-size="11.5" font-weight="700" fill="#d6efe4">
+            <rect x="24" y="84" width="112" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(250,204,21,.4)"/>
+            <text x="34" y="101">Flywheel 96 mm</text>
+            <path d="M136 97 L 240 122" stroke="rgba(250,204,21,.55)" stroke-width="1.5" fill="none" marker-end="url(#arrowYellow)"/>
+            <rect x="24" y="230" width="108" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(74,222,128,.4)"/>
+            <text x="34" y="247">Turret ring gear</text>
+            <path d="M132 243 L 156 258" stroke="rgba(74,222,128,.6)" stroke-width="1.5" fill="none" marker-end="url(#arrowGreen)"/>
+            <rect x="382" y="286" width="124" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(244,114,182,.4)"/>
+            <text x="392" y="303">Curved hood</text>
+            <path d="M418 286 L 440 160" stroke="rgba(244,114,182,.55)" stroke-width="1.5" fill="none"/>
+            <rect x="372" y="176" width="130" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(56,189,248,.4)"/>
+            <text x="382" y="193">6000 RPM motor</text>
+            <path d="M372 190 L 180 196" stroke="rgba(56,189,248,.5)" stroke-width="1.5" fill="none"/>
+          </g>
+          <text x="250" y="356" text-anchor="middle" font-size="11.5" fill="#6f8b80">Ball is squeezed between the spinning flywheel and the hood, then launched.</text>
+          <!-- ===== top view ===== -->
+          <text x="544" y="34" font-size="12" font-weight="800" fill="#d6efe4" letter-spacing="1.4">TOP VIEW · TURRET RING</text>
+          <g transform="translate(704 214)">
+            <circle r="112" fill="rgba(56,189,248,.06)" stroke="rgba(56,189,248,.45)" stroke-width="2"/>
+            <circle r="102" fill="none" stroke="rgba(167,139,250,.65)" stroke-width="12" stroke-dasharray="5 6"/>
+            <circle r="72" fill="rgba(74,222,128,.07)" stroke="#4ade80" stroke-width="2.4"/>
+            <rect x="-34" y="-46" width="68" height="92" rx="14" fill="rgba(96,165,250,.2)" stroke="#60a5fa" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="24" fill="rgba(15,23,42,.95)" stroke="rgba(214,239,228,.6)" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="20" fill="none" stroke="rgba(214,239,228,.3)" stroke-width="6" stroke-dasharray="3 6" class="spin-slow"/>
+            <circle cx="0" cy="0" r="7" fill="#facc15"/>
+            <!-- servos -->
+            <g fill="rgba(167,139,250,.9)" stroke="rgba(237,247,242,.4)" stroke-width="1.5">
+              <rect x="-130" y="-14" width="28" height="28" rx="7"/>
+              <rect x="102" y="-14" width="28" height="28" rx="7"/>
+              <rect x="-14" y="-118" width="28" height="28" rx="7"/>
+            </g>
+            <!-- rotation arrow -->
+            <path d="M-96 -58 A 112 112 0 0 1 -46 -100" fill="none" stroke="rgba(250,204,21,.85)" stroke-width="3" marker-end="url(#arrowYellow)"/>
+            <text x="0" y="-138" text-anchor="middle" font-size="11.5" fill="#fde68a" font-weight="700">3× Torque Servos turn the turret</text>
+            <text x="0" y="152" text-anchor="middle" font-size="11.5" fill="#9bb8ac">Spur gears 25 / 30 / 35 / 50T + 12T servo gear</text>
+          </g>
+        
+</svg>

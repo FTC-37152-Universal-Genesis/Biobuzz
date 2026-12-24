@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="560" height="250" viewBox="0 0 560 250" role="img" aria-label="Two diagrams comparing robot-relative drive, where pushing forward moves toward the robot's nose, and field-relative drive, where pushing forward always moves toward the far wall.">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+    <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8b8"/><stop offset=".55" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4ade80"/></marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="arrowYellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
+    <marker id="arrowWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6efe4"/></marker>
+    <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(126,255,196,.09)" stroke-width="1"/></pattern>
+  </defs>
+  <style>
+    .flow-dash{animation:dashmove 1.4s linear infinite}
+    @keyframes dashmove{to{stroke-dashoffset:-32}}
+    .spin-slow{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+    .spin-slow.rev{animation-direction:reverse;animation-duration:10s}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none !important}}
+  </style>
+<rect x="0" y="0" width="560" height="250" rx="18" fill="#081612"/>
+
+            <!-- panel 1 -->
+            <rect x="2" y="2" width="268" height="246" rx="16" fill="rgba(4,12,10,.5)" stroke="rgba(126,255,196,.16)"/>
+            <text x="18" y="28" font-size="12" font-weight="800" fill="#9bb8ac" letter-spacing="1.2">ROBOT-RELATIVE · default</text>
+            <path d="M134 50 V96" stroke="rgba(126,255,196,.28)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <text x="143" y="66" font-size="10.5" fill="#6f8b80">field forward</text>
+            <g transform="translate(134 166) rotate(-28)">
+              <rect x="-34" y="-46" width="68" height="92" rx="12" fill="rgba(74,222,128,.12)" stroke="#4ade80" stroke-width="2"/>
+              <rect x="-48" y="-36" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="-36" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="-48" y="8" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="8" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <path d="M0 30 V-52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowCyan)"/>
+              <circle cx="0" cy="0" r="5" fill="#facc15"/>
+            </g>
+            <text x="26" y="232" font-size="11.5" fill="#d6efe4" font-weight="650">Stick ↑ follows the robot's nose.</text>
+            <!-- panel 2 -->
+            <rect x="290" y="2" width="268" height="246" rx="16" fill="rgba(4,12,10,.5)" stroke="rgba(126,255,196,.16)"/>
+            <text x="306" y="28" font-size="12" font-weight="800" fill="#bfe6ff" letter-spacing="1.2">FIELD-RELATIVE · hold LB</text>
+            <path d="M424 62 V220" stroke="rgba(126,255,196,.22)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <text x="434" y="76" font-size="10.5" fill="#6f8b80">field forward</text>
+            <g transform="translate(422 166) rotate(-28)">
+              <rect x="-34" y="-46" width="68" height="92" rx="12" fill="rgba(74,222,128,.12)" stroke="#4ade80" stroke-width="2"/>
+              <rect x="-48" y="-36" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="-36" width="12" height="28" rx="4" fill="#38bdf8" stroke="rgba(214,239,228,.4)"/>
+              <rect x="-48" y="8" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="8" width="12" height="28" rx="4" fill="#38bdf8" stroke="rgba(214,239,228,.4)"/>
+              <circle cx="0" cy="0" r="5" fill="#facc15"/>
+            </g>
+            <path d="M422 196 V64" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowCyan)"/>
+            <path d="M334 82 A 96 96 0 0 1 394 66" fill="none" stroke="rgba(250,204,21,.7)" stroke-width="2.4" marker-end="url(#arrowYellow)"/>
+            <text x="306" y="232" font-size="11.5" fill="#d6efe4" font-weight="650">Stick ↑ always heads toward the far wall.</text>
+          
+</svg>

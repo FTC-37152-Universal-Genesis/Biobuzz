@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bensalem Ball Juggler — Robot Visual Guide</title>
+<style>
+  :root{
+    --bg:#06100d;
+    --bg-2:#0a1915;
+    --panel:#0f231e;
+    --panel-2:#132c25;
+    --panel-3:#18362e;
+    --line:rgba(126,255,196,.14);
+    --line-strong:rgba(126,255,196,.28);
+    --txt:#edf7f2;
+    --muted:#9bb8ac;
+    --dim:#6f8b80;
+    --green:#4ade80;
+    --green-2:#22c55e;
+    --mint:#a7f3d0;
+    --cyan:#38bdf8;
+    --cyan-2:#0ea5e9;
+    --blue:#60a5fa;
+    --yellow:#facc15;
+    --amber:#f59e0b;
+    --orange:#fb923c;
+    --pink:#f472b6;
+    --violet:#a78bfa;
+    --radius:22px;
+    --radius-sm:14px;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+    --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code","Consolas","SFMono-Regular",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--txt);
+    background:
+      radial-gradient(1100px 600px at 88% -10%, rgba(56,189,248,.13), transparent 60%),
+      radial-gradient(900px 600px at -10% 12%, rgba(74,222,128,.12), transparent 60%),
+      radial-gradient(900px 700px at 60% 100%, rgba(250,204,21,.06), transparent 60%),
+      var(--bg);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:linear-gradient(rgba(126,255,196,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(126,255,196,.035) 1px, transparent 1px);
+    background-size:46px 46px;
+    mask-image:radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
+    pointer-events:none;
+    z-index:0;
+  }
+  img{max-width:100%;display:block}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1,h2,h3,h4{line-height:1.12;letter-spacing:-.02em;margin:0}
+  p{margin:0}
+  code,pre{font-family:var(--mono)}
+  code{overflow-wrap:anywhere}
+
+  /* ---------- Nav ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(6,16,13,.78);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1240px; margin:0 auto; padding:12px 24px;
+    display:flex; align-items:center; gap:22px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;color:var(--txt);white-space:nowrap}
+  .brand:hover{text-decoration:none}
+  .brand-mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#0ea5e9);display:grid;place-items:center;box-shadow:0 0 22px rgba(56,189,248,.35)}
+  .brand small{display:block;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+  .brand span{font-size:15px;line-height:1.15}
+  .nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{
+    color:var(--muted); font-size:13.5px; font-weight:600; padding:7px 12px; border-radius:999px; white-space:nowrap;
+    transition:.2s;
+  }
+  .nav a:hover{color:var(--txt);background:rgba(126,255,196,.08);text-decoration:none}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  .section{padding:86px 0 10px;position:relative}
+  .section + .section{border-top:1px solid rgba(126,255,196,.08)}
+  .section-head{max-width:780px;margin-bottom:34px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--mint); background:rgba(74,222,128,.09); border:1px solid rgba(74,222,128,.22);
+    padding:6px 12px;border-radius:999px;margin-bottom:16px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+  .eyebrow.blue{color:#bfe6ff;background:rgba(56,189,248,.09);border-color:rgba(56,189,248,.25)}
+  .eyebrow.blue .dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .eyebrow.yellow{color:#fef3c7;background:rgba(250,204,21,.09);border-color:rgba(250,204,21,.25)}
+  .eyebrow.yellow .dot{background:var(--yellow);box-shadow:0 0 12px var(--yellow)}
+  .eyebrow.violet{color:#ddd6fe;background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.28)}
+  .eyebrow.violet .dot{background:var(--violet);box-shadow:0 0 12px var(--violet)}
+  h2{font-size:clamp(1.85rem,3.4vw,2.7rem);font-weight:800}
+  .section-head p{color:var(--muted);font-size:1.04rem;margin-top:14px;max-width:720px}
+  .grad{background:linear-gradient(100deg,#4ade80 0%,#38bdf8 55%,#facc15 105%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .card{
+    background:linear-gradient(160deg, rgba(19,44,37,.92), rgba(12,29,25,.92));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(520px 220px at 15% 0%, rgba(126,255,196,.08), transparent 70%);
+  }
+  .pad{padding:26px}
+  .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start}
+  .split.rev{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+  .stack{display:grid;gap:24px}
+  .media{
+    background:
+      radial-gradient(420px 260px at 50% 45%, rgba(56,189,248,.16), transparent 70%),
+      linear-gradient(160deg,#0d211c,#081612);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    min-height:300px;position:relative;overflow:hidden;
+  }
+  .media img{width:100%;max-height:360px;object-fit:contain;filter:drop-shadow(0 20px 24px rgba(0,0,0,.45));transition:transform .5s ease}
+  .media:hover img{transform:scale(1.035) rotate(-.4deg)}
+  .media figcaption{margin-top:12px;font-size:12.5px;color:var(--muted);text-align:center}
+  .media.warm{background:radial-gradient(420px 260px at 50% 45%, rgba(250,204,21,.14), transparent 70%),linear-gradient(160deg,#0d211c,#081612)}
+  .media.tall img{max-height:400px}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:58px 0 34px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:30px;align-items:center}
+  .hero h1{font-size:clamp(2.4rem,5.2vw,4.05rem);font-weight:900;margin:0 0 18px}
+  .lede{font-size:clamp(1.05rem,1.7vw,1.22rem);color:#c3d8cf;max-width:560px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 20px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:12px 18px;border-radius:999px;font-weight:750;font-size:14.5px;
+    border:1px solid transparent;transition:.2s;cursor:pointer;font-family:inherit;
+  }
+  .btn.primary{background:linear-gradient(120deg,#22c55e,#0ea5e9);color:#04120e;box-shadow:0 10px 30px rgba(34,197,94,.28)}
+  .btn.primary:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 14px 34px rgba(34,197,94,.36)}
+  .btn.ghost{background:rgba(126,255,196,.06);border-color:var(--line-strong);color:var(--txt)}
+  .btn.ghost:hover{background:rgba(126,255,196,.12);text-decoration:none;transform:translateY(-2px)}
+  .hero-meta{font-size:12.5px;color:var(--dim);display:flex;gap:18px;flex-wrap:wrap}
+  .hero-meta span{display:inline-flex;align-items:center;gap:8px}
+  .hero-meta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+  .hero-meta span + span::before{background:var(--cyan)}
+  .hero-art{position:relative;min-height:430px;display:grid;place-items:center}
+  .hero-orb{
+    position:absolute;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%, rgba(74,222,128,.32), rgba(56,189,248,.14) 45%, transparent 70%);
+    filter:blur(6px);animation:breathe 7s ease-in-out infinite;
+  }
+  .hero-ring{position:absolute;width:360px;height:360px;border-radius:50%;border:1px dashed rgba(126,255,196,.22);animation:spin 44s linear infinite}
+  .hero-ring.r2{width:470px;height:470px;border-color:rgba(56,189,248,.14);animation-duration:70s;animation-direction:reverse}
+  .hero-art img.robot{position:relative;width:112%;max-width:690px;filter:drop-shadow(0 34px 38px rgba(0,0,0,.55));animation:float 7s ease-in-out infinite;z-index:2}
+  .hero-ball{position:absolute;left:3%;top:12%;width:54px;height:54px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #fff7b0, #facc15 42%, #ca8a04 88%);
+    box-shadow:inset -6px -8px 12px rgba(120,53,15,.4), 0 12px 26px rgba(0,0,0,.45);z-index:3;animation:float 6s ease-in-out infinite reverse}
+  .hero-ball::before,.hero-ball::after{content:"";position:absolute;border-radius:50%;background:rgba(146,64,14,.55)}
+  .hero-ball::before{width:10px;height:10px;top:14px;left:16px;box-shadow:20px 8px 0 rgba(146,64,14,.45), 8px 24px 0 rgba(146,64,14,.4)}
+  .hero-ball::after{width:7px;height:7px;top:33px;left:31px}
+  .float-tag{
+    position:absolute;z-index:4;display:flex;align-items:center;gap:8px;
+    padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:700;
+    background:rgba(8,22,18,.86);border:1px solid var(--line-strong);backdrop-filter:blur(8px);
+    box-shadow:0 10px 26px rgba(0,0,0,.35);white-space:nowrap;
+  }
+  .float-tag i{width:8px;height:8px;border-radius:50%;flex:none}
+  .tag-1{top:5%;right:2%;animation:float 6.5s ease-in-out infinite}
+  .tag-1 i{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+  .tag-2{top:44%;left:-1%;animation:float 7.5s ease-in-out .6s infinite}
+  .tag-2 i{background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
+  .tag-3{bottom:16%;left:2%;animation:float 7s ease-in-out 1.1s infinite}
+  .tag-3 i{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .tag-4{bottom:0;right:4%;animation:float 8s ease-in-out .3s infinite}
+  .tag-4 i{background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:26px 0 8px}
+  .stat{
+    padding:18px 16px;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(19,44,37,.9),rgba(10,25,21,.9));
+    position:relative;overflow:hidden;
+  }
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--green));opacity:.85}
+  .stat b{display:block;font-size:clamp(1.6rem,2.6vw,2.15rem);font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--txt)}
+  .stat span{display:block;margin-top:6px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+
+  /* ---------- Chips / lists ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;
+    padding:7px 12px;border-radius:999px;background:rgba(126,255,196,.07);border:1px solid var(--line);
+    color:#d6efe4;
+  }
+  .chip i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+  .chip.cyan{background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.24)}
+  .chip.cyan i{background:var(--cyan)}
+  .chip.yellow{background:rgba(250,204,21,.08);border-color:rgba(250,204,21,.24)}
+  .chip.yellow i{background:var(--yellow)}
+  .chip.violet{background:rgba(167,139,250,.09);border-color:rgba(167,139,250,.26)}
+  .chip.violet i{background:var(--violet)}
+  .feature-list{list-style:none;padding:0;margin:0;display:grid;gap:11px}
+  .feature-list li{position:relative;padding-left:29px;color:#cfe2da;font-size:14.5px}
+  .feature-list li::before{
+    content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:6px;
+    background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.35);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");
+    background-size:13px;background-position:center;background-repeat:no-repeat;
+  }
+  .feature-list strong{color:var(--txt)}
+  .card-title{display:flex;align-items:center;gap:10px;font-size:1.16rem;font-weight:800;margin-bottom:14px}
+  .card-title .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);flex:none}
+  .card-title .ico.cyan{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3)}
+  .card-title .ico.yellow{background:rgba(250,204,21,.1);border-color:rgba(250,204,21,.28)}
+  .card-title .ico.violet{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.3)}
+  .card-title > span:not(.ico){min-width:0}
+  .card-title small{font-weight:600;color:var(--muted);font-size:12px;display:block;letter-spacing:0;margin-top:1px}
+
+  /* ---------- Pipeline cards ---------- */
+  .pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:26px}
+  .step-card{
+    display:block;padding:22px 20px;border-radius:20px;color:var(--txt);
+    background:linear-gradient(165deg,rgba(20,46,39,.95),rgba(10,25,21,.95));
+    border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden;
+  }
+  .step-card:hover{text-decoration:none;transform:translateY(-4px);border-color:var(--line-strong);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .step-card .num{font-family:var(--mono);font-size:12px;color:var(--accent,var(--green));font-weight:700;letter-spacing:.14em}
+  .step-card .glyph{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin:10px 0 14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .step-card h3{font-size:1.16rem;margin-bottom:7px}
+  .step-card p{font-size:13.5px;color:var(--muted)}
+  .step-card .go{display:inline-flex;gap:6px;margin-top:13px;font-size:12.5px;font-weight:750;color:var(--accent,var(--green))}
+
+  /* ---------- SVG containers ---------- */
+  .svg-wrap{width:100%;padding:20px}
+  .svg-scroll{overflow-x:auto;padding:18px 18px 8px;scrollbar-width:thin}
+  .svg-scroll svg{min-width:880px;display:block;width:100%;height:auto}
+  .svg-scroll.compact svg{min-width:540px}
+  .svg-scroll.compact.wide svg{min-width:660px}
+  .scroll-hint{display:none;font-size:11.5px;color:var(--dim);padding:0 20px 14px}
+  .diagram{width:100%;height:auto;display:block}
+
+  /* ---------- Mecanum mixer ---------- */
+  .mixer{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+  .sliders{display:grid;gap:16px}
+  .slider-row{display:grid;gap:7px}
+  .slider-row label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#d6efe4}
+  .slider-row label output{font-family:var(--mono);color:var(--cyan);font-size:12.5px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;
+    background:linear-gradient(90deg,rgba(56,189,248,.35),rgba(74,222,128,.45));outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#4ade80 55%,#15803d);border:2px solid #06100d;
+    box-shadow:0 0 16px rgba(74,222,128,.55);
+  }
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#4ade80;border:2px solid #06100d;box-shadow:0 0 14px rgba(74,222,128,.5)}
+  .wheel-bars{display:grid;gap:9px;margin-top:4px}
+  .wheel-row{display:grid;grid-template-columns:44px 1fr 54px;align-items:center;gap:10px;font-size:12.5px;font-weight:700}
+  .wheel-row span:first-child{color:var(--muted);letter-spacing:.06em}
+  .bar{height:12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);position:relative;overflow:hidden}
+  .bar b{position:absolute;top:0;bottom:0;left:50%;width:0;border-radius:99px;background:linear-gradient(90deg,#22c55e,#4ade80);transition:width .15s ease, left .15s ease, background .15s ease}
+  .bar b.neg{background:linear-gradient(90deg,#fb923c,#f472b6)}
+  .wheel-row output{font-family:var(--mono);text-align:right;color:#d6efe4;font-size:12px}
+  .mixer-stage{
+    border-radius:18px;border:1px solid var(--line);background:
+      radial-gradient(circle at 50% 50%, rgba(56,189,248,.1), transparent 65%), rgba(4,12,10,.55);
+    min-height:270px;display:grid;place-items:center;position:relative;overflow:hidden;
+  }
+  .mixer-stage::before{content:"";position:absolute;inset:18px;border:1px dashed rgba(126,255,196,.14);border-radius:14px}
+  .mixer-robot{position:relative;width:150px;height:150px;transition:transform .18s ease;will-change:transform}
+  .mixer-robot .bot-body{position:absolute;inset:22px;border-radius:22px;border:2px solid rgba(74,222,128,.8);background:linear-gradient(145deg,rgba(34,197,94,.18),rgba(14,165,233,.12));box-shadow:0 0 28px rgba(74,222,128,.16)}
+  .mixer-robot .w{position:absolute;width:20px;height:44px;border-radius:6px;background:linear-gradient(180deg,#334155,#0f172a);border:1px solid rgba(255,255,255,.2)}
+  .mixer-robot .w::after{content:"";position:absolute;inset:5px 3px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 2px,transparent 2px 6px);border-radius:3px}
+  .mixer-robot .w.fl{left:4px;top:10px}.mixer-robot .w.fr{right:4px;top:10px}.mixer-robot .w.bl{left:4px;bottom:10px}.mixer-robot .w.br{right:4px;bottom:10px}
+  .mixer-robot .nose{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid var(--cyan);filter:drop-shadow(0 0 8px rgba(56,189,248,.6))}
+  .mixer-time{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);position:absolute;bottom:12px;left:0;right:0;text-align:center;font-weight:700}
+
+  /* ---------- Code blocks ---------- */
+  pre.code{
+    margin:0;padding:18px 20px;border-radius:16px;font-size:12.5px;line-height:1.65;overflow-x:auto;
+    background:rgba(4,12,10,.7);border:1px solid var(--line);color:#cfe2da;
+  }
+  .code .c{color:#6f8b80}
+  .code .k{color:#f472b6}
+  .code .f{color:#38bdf8}
+  .code .n{color:#facc15}
+  .code .t{color:#4ade80}
+
+  /* ---------- Tables ---------- */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    border:1px solid var(--line);background:rgba(126,255,196,.05);color:var(--muted);
+    font-family:inherit;font-weight:750;font-size:13px;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.2s;
+  }
+  .tab:hover{color:var(--txt);border-color:var(--line-strong)}
+  .tab.active{background:linear-gradient(120deg,#22c55e,#0ea5e9);color:#04120e;border-color:transparent;box-shadow:0 8px 22px rgba(34,197,94,.25)}
+  .bom-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{
+    flex:1;min-width:220px;padding:11px 16px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(4,12,10,.6);color:var(--txt);font-family:inherit;font-size:13.5px;outline:none;
+  }
+  .search:focus{border-color:rgba(74,222,128,.5);box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+  .count{font-size:12.5px;color:var(--muted);font-weight:650}
+  .table-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:rgba(4,12,10,.4)}
+  table.bom{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.bom thead th{
+    position:sticky;top:0;z-index:2;text-align:left;padding:12px 14px;background:#0d231d;
+    color:var(--mint);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line);
+  }
+  table.bom td{padding:10px 14px;border-bottom:1px solid rgba(126,255,196,.07);vertical-align:top;color:#d4e8df}
+  table.bom tr:last-child td{border-bottom:none}
+  table.bom tbody tr:hover td{background:rgba(126,255,196,.045)}
+  table.bom td.idx{color:var(--dim);font-family:var(--mono);font-size:12px;width:48px}
+  table.bom td.qty{width:64px;white-space:nowrap}
+  .qty-pill{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:#bfe6ff;font-weight:750;font-size:12px;font-family:var(--mono)}
+  .part-name{font-weight:650}
+  .part-detail{color:var(--muted);font-size:12.5px}
+  .part-detail a{color:var(--cyan)}
+  .bom-section{display:none}
+  .bom-section.active{display:block}
+
+  /* ---------- Videos ---------- */
+  .video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .video-grid.two{grid-template-columns:repeat(2,1fr)}
+  .video-card{
+    border-radius:18px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(165deg,rgba(19,44,37,.92),rgba(9,22,18,.92));
+    display:flex;flex-direction:column;
+  }
+  .video-frame{position:relative;aspect-ratio:16/9;background:#020806}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video-facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;cursor:pointer;background:#020806;display:block;overflow:hidden}
+  .video-facade img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);opacity:.9;transition:transform .35s ease,opacity .35s ease}
+  .video-facade:hover img{transform:scale(1.3);opacity:1}
+  .video-facade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,8,6,.04),rgba(2,8,6,.4));z-index:1}
+  .video-facade .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:44px;border-radius:14px;background:#ff0033;display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.5);transition:transform .2s ease;z-index:2}
+  .video-facade:hover .play{transform:translate(-50%,-50%) scale(1.1)}
+  .video-facade .play::before{content:"";border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+  .video-facade .ytlabel{position:absolute;left:10px;bottom:10px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#fff;background:rgba(0,0,0,.62);padding:4px 8px;border-radius:6px;z-index:2}
+  .video-meta{padding:12px 14px 14px}
+  .video-meta b{display:block;font-size:13.5px;line-height:1.35;color:var(--txt)}
+  .video-meta span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+  .video-meta .yt{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;font-weight:750;color:var(--pink)}
+
+  /* ---------- Controls table / callouts ---------- */
+  table.simple{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.simple th{text-align:left;padding:10px 12px;color:var(--mint);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  table.simple td{padding:10px 12px;border-bottom:1px solid rgba(126,255,196,.07);color:#d4e8df;vertical-align:top}
+  table.simple tr:last-child td{border-bottom:none}
+  kbd{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid var(--line-strong);color:#fff;white-space:nowrap}
+  .callout{
+    display:flex;gap:12px;padding:15px 17px;border-radius:16px;
+    background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.26);font-size:13.5px;color:#fde9b5;
+  }
+  .callout.blue{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.25);color:#d3ecfb}
+  .callout .ci{flex:none;font-size:17px;line-height:1.4}
+  .callout b{color:#fff}
+
+  /* ---------- Architecture diagram ---------- */
+  .arch{display:grid;gap:10px}
+  .arch-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .arch-row.single{grid-template-columns:1fr}
+  .arch-box{
+    padding:15px 16px;border-radius:16px;border:1px solid var(--line-strong);
+    background:linear-gradient(160deg,rgba(19,44,37,.95),rgba(9,22,18,.95));font-size:13px;color:#d4e8df;
+  }
+  .arch-box b{display:block;font-size:13.5px;color:#fff;margin-bottom:4px}
+  .arch-box small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+  .arch-box.green{border-color:rgba(74,222,128,.4);box-shadow:0 0 26px rgba(74,222,128,.08)}
+  .arch-box.cyan{border-color:rgba(56,189,248,.4)}
+  .arch-box.stub{border-style:dashed;border-color:rgba(250,204,21,.45)}
+  .arch-box.ghost{border-style:dashed;border-color:rgba(167,139,250,.4)}
+  .arch-box.center{text-align:center}
+  .arch-arrow{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--dim);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:750}
+  .arch-arrow::before,.arch-arrow::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line-strong),transparent)}
+  .lane-label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 0 2px 4px}
+
+  /* ---------- Misc ---------- */
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .mini{padding:18px 20px}
+  .mini h4{font-size:1rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .mini p{font-size:13px;color:var(--muted)}
+  .mini .big{font-size:1.55rem;font-weight:900;letter-spacing:-.02em;color:var(--txt);display:block;margin-bottom:2px}
+  .note{font-size:12.5px;color:var(--dim);margin-top:12px}
+  .center{text-align:center}
+  .mt-24{margin-top:24px}
+  .mt-16{margin-top:16px}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+
+  footer{
+    margin-top:90px;border-top:1px solid var(--line);padding:36px 0 46px;
+    background:linear-gradient(180deg,transparent,rgba(74,222,128,.04));
+    position:relative;z-index:1;
+  }
+  .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px;align-items:start}
+  .footer-grid h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin-bottom:10px}
+  .footer-grid a{display:block;font-size:13px;color:var(--muted);padding:3px 0}
+  .footer-grid a:hover{color:var(--txt)}
+  .footer-note{font-size:12.5px;color:var(--dim);margin-top:26px;max-width:860px}
+
+  /* ---------- Animations ---------- */
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes breathe{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+  .flow-dash{stroke-dasharray:5 11;animation:dashmove 1.4s linear infinite}
+  @keyframes dashmove{to{stroke-dashoffset:-32}}
+  .spin-slow{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+  .spin-slow.rev{animation-direction:reverse;animation-duration:10s}
+  .pulse-dot{animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.55;r:4}50%{opacity:1;r:6}}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1080px){
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .video-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:920px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-art{min-height:360px;order:-1;overflow:hidden}
+    .hero-art img.robot{width:100%;max-width:560px}
+    .float-tag{display:none}
+    .hero-ball{display:none}
+    .split,.split.rev{grid-template-columns:1fr}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .mixer{grid-template-columns:1fr}
+    .arch-row{grid-template-columns:1fr}
+    .arch-row .arch-box{width:100%}
+    .footer-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .card-title{display:block;position:relative;padding-left:46px;min-height:34px}
+    .card-title .ico{position:absolute;left:0;top:0}
+    .topbar-inner{padding:10px 16px;gap:12px}
+    .brand span{font-size:13.5px}
+    .section{padding:64px 0 6px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .pipeline{grid-template-columns:1fr}
+    .video-grid,.video-grid.two,.grid-2,.grid-3{grid-template-columns:1fr}
+    .footer-grid{grid-template-columns:1fr}
+    .pad{padding:20px}
+    .hero{padding-top:38px}
+    .scroll-hint{display:block}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- Global SVG defs -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+    <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff8b8"/><stop offset=".55" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4ade80"/></marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="arrowYellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
+    <marker id="arrowWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6efe4"/></marker>
+    <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(126,255,196,.09)" stroke-width="1"/></pattern>
+  </defs>
+</svg>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#fff8b8"/><circle cx="9" cy="9.5" r="1.6" fill="#b45309"/><circle cx="15" cy="12" r="1.6" fill="#b45309"/><circle cx="10.5" cy="15.5" r="1.6" fill="#b45309"/></svg>
+      </span>
+      <span><small>Team 37152 · Visual Guide</small>Bensalem Ball Juggler</span>
+    </a>
+    <div class="nav">
+      <a href="#overview">Overview</a>
+      <a href="#drivetrain">Drivetrain</a>
+      <a href="#intake">Intake &amp; Indexer</a>
+      <a href="#shooter">Shooter &amp; Turret</a>
+      <a href="#code">Code</a>
+      <a href="#parts">Parts / BOM</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>BIOBUZZ 2026–27 · Onshape CAD + Java code</span>
+        <h1>Our robot,<br><span class="grad">explained visually.</span></h1>
+        <p class="lede">A clear, visual tour of the <strong>Bensalem Ball Juggler</strong>: the mecanum drivetrain, the intake and flower indexer, the turret and hooded shooter, and the TeamCode that drives it today.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#overview">Start the tour
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn ghost" href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/9305a12528e1657b6d90565f" target="_blank" rel="noopener">Open CAD in Onshape ↗</a>
+        </div>
+        <div class="hero-meta">
+          <span>Onshape doc “bensalem ball juggler”</span>
+          <span>TeamCode @ <code>b063e17</code></span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-orb"></div>
+        <div class="hero-ring"></div>
+        <div class="hero-ring r2"></div>
+        <div class="hero-ball" aria-hidden="true"></div>
+        <img class="robot" src="images/robot-overview.png" alt="CAD render of the complete robot: green frame, mecanum wheels, blue intake hopper at the front, yellow flower wheel in the middle, and turret with flywheel and hood on top">
+        <span class="float-tag tag-1"><i></i>Shooter + turret</span>
+        <span class="float-tag tag-2"><i></i>Flower indexer</span>
+        <span class="float-tag tag-3"><i></i>Intake guide</span>
+        <span class="float-tag tag-4"><i></i>4-motor mecanum base</span>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="Robot key numbers">
+      <div class="stat" style="--accent:var(--green)"><b>7</b><span>6000 RPM motors</span></div>
+      <div class="stat" style="--accent:var(--violet)"><b>4</b><span>Torque servos</span></div>
+      <div class="stat" style="--accent:var(--yellow)"><b>5</b><span>48 mm Gecko wheels</span></div>
+      <div class="stat" style="--accent:var(--cyan)"><b>4</b><span>96 mm mecanum wheels</span></div>
+      <div class="stat" style="--accent:var(--blue)"><b>2</b><span>Control hubs in CAD</span></div>
+      <div class="stat" style="--accent:var(--pink)"><b>80</b><span>BOM line items</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Overview</span>
+      <h2>One robot, four jobs</h2>
+      <p>Every match, the robot does the same loop: <strong>drive</strong> to a pollen cluster, <strong>collect</strong> it, <strong>index</strong> balls one at a time, and <strong>shoot</strong> them into the goal. Each job has its own mechanism, and each mechanism has its own section in this guide.</p>
+    </div>
+
+    <div class="pipeline">
+      <a class="step-card" href="#drivetrain" style="--accent:var(--green)">
+        <span class="num">01 · MOVE</span>
+        <span class="glyph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+        <h3>Drivetrain</h3>
+        <p>Four mecanum wheels on four 6000 RPM motors, with an IMU for field-relative driving.</p>
+        <span class="go">Explore drivetrain →</span>
+      </a>
+      <a class="step-card" href="#intake" style="--accent:var(--cyan)">
+        <span class="num">02 · COLLECT</span>
+        <span class="glyph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18l-3.5 7H6.5z"/><circle cx="8" cy="17.5" r="2.2"/><circle cx="16" cy="17.5" r="2.2"/><path d="M12 2v4"/></svg></span>
+        <h3>Intake</h3>
+        <p>An open guide and ramp funnel pollen from the floor into the robot using two 6000 RPM motors.</p>
+        <span class="go">Explore intake →</span>
+      </a>
+      <a class="step-card" href="#intake" style="--accent:var(--yellow)">
+        <span class="num">03 · INDEX</span>
+        <span class="glyph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5" r="2.4"/><circle cx="18.5" cy="9.2" r="2.4"/><circle cx="16" cy="17.2" r="2.4"/><circle cx="8" cy="17.2" r="2.4"/><circle cx="5.5" cy="9.2" r="2.4"/></svg></span>
+        <h3>Flower indexer</h3>
+        <p>Five 48 mm Gecko wheels form the “flower” — a soft-wheel indexer with a servo-driven plate.</p>
+        <span class="go">Explore indexer →</span>
+      </a>
+      <a class="step-card" href="#shooter" style="--accent:var(--violet)">
+        <span class="num">04 · SCORE</span>
+        <span class="glyph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="12" r="6.5"/><circle cx="10" cy="12" r="2"/><path d="M16 7c3 1 5 3.2 5.5 5-.5 1.8-2.5 4-5.5 5M17 3l3-1-1 3M15 21l3 1-1-3"/></svg></span>
+        <h3>Turret &amp; shooter</h3>
+        <p>A 6000 RPM flywheel, adjustable hood, gear train and three Torque Servos aim and launch pollen.</p>
+        <span class="go">Explore shooter →</span>
+      </a>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="svg-wrap" style="padding-bottom:4px">
+          <div class="flex-between" style="margin-bottom:8px">
+            <h3 class="card-title" style="margin:0">
+              <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span>
+              <span>Robot blueprint<small>Top-down layout inferred from the CAD assemblies</small></span>
+            </h3>
+          </div>
+        </div>
+        <div class="svg-scroll compact" style="padding-top:0">
+          <svg class="diagram" viewBox="0 0 620 448" role="img" aria-label="Top-down blueprint of the robot: four mecanum wheels at the corners, intake guide at the front, flower indexer in the middle, turret and shooter at the rear, with labeled callouts">
+            <rect x="0" y="0" width="620" height="448" rx="18" fill="rgba(4,12,10,.45)"/>
+            <rect x="0" y="0" width="620" height="448" rx="18" fill="url(#gridPat)"/>
+            <!-- field direction -->
+            <g transform="translate(556 64)">
+              <circle r="28" fill="rgba(74,222,128,.08)" stroke="rgba(74,222,128,.35)"/>
+              <path d="M0 -17V15M0 15l-7 -8M0 15l7 -8" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="0" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#9bb8ac" letter-spacing="1.5">FIELD FWD</text>
+            </g>
+            <!-- robot frame -->
+            <rect x="188" y="58" width="244" height="300" rx="24" fill="rgba(74,222,128,.05)" stroke="rgba(74,222,128,.7)" stroke-width="2.5" stroke-dasharray="9 7"/>
+            <!-- wheels -->
+            <g fill="#0f172a" stroke="rgba(214,239,228,.55)" stroke-width="1.6">
+              <g transform="translate(160 96) rotate(0)"><rect x="-13" y="-32" width="26" height="64" rx="7"/><path d="M-7 -24l14 9M-7 -12l14 9M-7 0l14 9M-7 12l14 9M-7 24l14 9" stroke="rgba(126,255,196,.5)" stroke-width="2.2"/></g>
+              <g transform="translate(460 96) rotate(0)"><rect x="-13" y="-32" width="26" height="64" rx="7"/><path d="M7 -24l-14 9M7 -12l-14 9M7 0l-14 9M7 12l-14 9M7 24l-14 9" stroke="rgba(126,255,196,.5)" stroke-width="2.2"/></g>
+              <g transform="translate(160 320) rotate(0)"><rect x="-13" y="-32" width="26" height="64" rx="7"/><path d="M-7 -24l14 9M-7 -12l14 9M-7 0l14 9M-7 12l14 9M-7 24l14 9" stroke="rgba(126,255,196,.5)" stroke-width="2.2"/></g>
+              <g transform="translate(460 320) rotate(0)"><rect x="-13" y="-32" width="26" height="64" rx="7"/><path d="M7 -24l-14 9M7 -12l-14 9M7 0l-14 9M7 12l-14 9M7 24l-14 9" stroke="rgba(126,255,196,.5)" stroke-width="2.2"/></g>
+            </g>
+            <!-- turret / shooter -->
+            <g transform="translate(310 128)">
+              <circle r="54" fill="rgba(167,139,250,.1)" stroke="#a78bfa" stroke-width="2.4"/>
+              <circle r="54" fill="none" stroke="rgba(167,139,250,.65)" stroke-width="7" stroke-dasharray="3 6"/>
+              <circle r="27" fill="rgba(96,165,250,.18)" stroke="#60a5fa" stroke-width="2.2"/>
+              <path d="M-15 0h30M0 -15v30" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+              <path d="M0 -27c18 0 30 9 36 22" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+              <path d="M0 -25L0 -36" stroke="#facc15" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowYellow)"/>
+            </g>
+            <!-- ramp -->
+            <path d="M282 208 C 268 232, 266 246, 286 268" fill="none" stroke="rgba(56,189,248,.55)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M310 208 C 324 232, 326 246, 306 268" fill="none" stroke="rgba(56,189,248,.55)" stroke-width="10" stroke-linecap="round"/>
+            <!-- flower indexer -->
+            <g transform="translate(296 300)">
+              <g class="spin-slow">
+                <circle r="40" fill="rgba(250,204,21,.08)" stroke="rgba(250,204,21,.5)" stroke-width="1.8" stroke-dasharray="4 5"/>
+                <g fill="#fde68a" stroke="#ca8a04" stroke-width="1.5">
+                  <circle cx="0" cy="-26" r="9"/><circle cx="25" cy="-8" r="9"/><circle cx="15" cy="21" r="9"/><circle cx="-15" cy="21" r="9"/><circle cx="-25" cy="-8" r="9"/>
+                </g>
+              </g>
+              <circle r="11" fill="#facc15" stroke="#92400e" stroke-width="2"/>
+            </g>
+            <!-- intake guide -->
+            <path d="M232 356 L368 356 L410 404 L190 404 Z" fill="rgba(56,189,248,.14)" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M244 370 L356 370" stroke="rgba(56,189,248,.6)" stroke-width="2" stroke-dasharray="5 5"/>
+            <!-- labels left -->
+            <g font-size="12.5" font-weight="700" fill="#d6efe4">
+              <rect x="16" y="86" width="118" height="28" rx="9" fill="rgba(8,22,18,.9)" stroke="rgba(167,139,250,.4)"/>
+              <text x="30" y="105">Shooter + turret</text>
+              <path d="M134 100 L 254 122" stroke="rgba(167,139,250,.5)" stroke-width="1.5" fill="none" marker-end="url(#arrowWhite)"/>
+              <rect x="16" y="264" width="112" height="28" rx="9" fill="rgba(8,22,18,.9)" stroke="rgba(250,204,21,.4)"/>
+              <text x="30" y="283">Flower indexer</text>
+              <path d="M128 278 L 254 298" stroke="rgba(250,204,21,.55)" stroke-width="1.5" fill="none" marker-end="url(#arrowYellow)"/>
+              <rect x="16" y="342" width="132" height="28" rx="9" fill="rgba(8,22,18,.9)" stroke="rgba(56,189,248,.4)"/>
+              <text x="30" y="361">Intake guide + ramp</text>
+              <path d="M148 356 L 188 380" stroke="rgba(56,189,248,.55)" stroke-width="1.5" fill="none" marker-end="url(#arrowCyan)"/>
+            </g>
+            <!-- labels right -->
+            <g font-size="12.5" font-weight="700" fill="#d6efe4">
+              <rect x="478" y="196" width="126" height="28" rx="9" fill="rgba(8,22,18,.9)" stroke="rgba(56,189,248,.4)"/>
+              <text x="490" y="215">Ramp to shooter</text>
+              <path d="M478 210 L 344 240" stroke="rgba(56,189,248,.5)" stroke-width="1.5" fill="none" marker-end="url(#arrowCyan)"/>
+              <rect x="478" y="284" width="126" height="28" rx="9" fill="rgba(8,22,18,.9)" stroke="rgba(74,222,128,.4)"/>
+              <text x="490" y="303">Mecanum wheel</text>
+              <path d="M478 298 L 474 314" stroke="rgba(74,222,128,.55)" stroke-width="1.5" fill="none" marker-end="url(#arrowGreen)"/>
+              <rect x="478" y="352" width="126" height="28" rx="9" fill="rgba(8,22,18,.9)" stroke="rgba(74,222,128,.4)"/>
+              <text x="490" y="371">×4 drive motors</text>
+              <path d="M478 366 L 474 332" stroke="rgba(74,222,128,.55)" stroke-width="1.5" fill="none" marker-end="url(#arrowGreen)"/>
+            </g>
+            <text x="310" y="436" text-anchor="middle" font-size="11.5" fill="#6f8b80" font-weight="600">FRONT · pollen enters here</text>
+          </svg>
+        </div>
+        <div class="scroll-hint">↔ Scroll the blueprint sideways to see all callouts.</div>
+      </div>
+
+      <div class="stack">
+        <div class="card pad">
+          <h3 class="card-title">
+            <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span>
+            How the systems connect
+          </h3>
+          <div class="arch">
+            <div class="arch-box cyan"><b>🎮 Driver input</b><small>Gamepad 1 sticks, A button, left bumper</small></div>
+            <div class="arch-arrow">reads in loop</div>
+            <div class="arch-box green"><b>Robot_Control.java</b><small>TeleOp loop: drive + telemetry (current code)</small></div>
+            <div class="arch-arrow">calls mechanism classes</div>
+            <div class="arch-row">
+              <div class="arch-box green"><b>drivetrain.java</b><small>4 motors + IMU · working</small></div>
+              <div class="arch-box stub"><b>intakeAndIndex.java</b><small>empty stub · CAD shows 2 motors + 1 servo</small></div>
+              <div class="arch-box ghost"><b>shooter / turret</b><small>CAD only · no class yet</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card mini">
+            <h4>🗜️ Design variables</h4>
+            <span class="big">3 mm / 5 mm</span>
+            <p><code>pollen_compression</code> and <code>pollen_compression_intake</code> in the master layout control how much the mechanism squeezes a pollen ball.</p>
+          </div>
+          <div class="card mini">
+            <h4>🖨️ Printed in-house</h4>
+            <span class="big">PLA + PETG</span>
+            <p>The <em>indexer/intake/flower</em> and <em>shooter</em> part studios include 3D-printed guides, plates and ramps.</p>
+          </div>
+        </div>
+        <div class="card mini">
+          <h4>📄 About this guide</h4>
+          <p>CAD images, part names and quantities come from the Onshape document <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7" target="_blank" rel="noopener">“bensalem ball juggler”</a> (workspace <em>Main</em>). Code facts come from the TeamCode in this repository.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-24">
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/vOA4EMBCFhA" title="7759 Autonomous Prime | Behind the Bot | FTC BIOBUZZ Robot" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+          <div class="video-meta"><b>7759 Autonomous Prime · Behind the Bot</b><span>FUN Robotics Network — a BIOBUZZ robot with intake, transfer, turret and shooter breakdowns</span><a class="yt" href="https://www.youtube.com/watch?v=vOA4EMBCFhA" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+        </div>
+        <div class="video-card">
+          <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/UXOh-F85t0o" title="FTC Starter Bot Overview (BIOBUZZ)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+          <div class="video-meta"><b>FTC Starter Bot Overview (BIOBUZZ™)</b><span>goBILDA — official season overview with ground intake and hopper concepts</span><a class="yt" href="https://www.youtube.com/watch?v=UXOh-F85t0o" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+        </div>
+        <div class="video-card">
+          <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/sFCO4du5IZk" title="How To Program a Mecanum Drivetrain (Learn Java For FTC Robotics)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+          <div class="video-meta"><b>How To Program a Mecanum Drivetrain</b><span>Brogan M. Pratt — the Java math behind the code in this repo</span><a class="yt" href="https://www.youtube.com/watch?v=sFCO4du5IZk" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DRIVETRAIN ================= -->
+<section class="section" id="drivetrain">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Subsystem 01 · Drivetrain</span>
+      <h2>Mecanum base that drives like a tank — or like a joystick on the field</h2>
+      <p>Four independent wheels let the robot move forward, strafe sideways and rotate at the same time. The IMU adds a second “field-relative” mode so the sticks stay aligned with the field even after the robot turns.</p>
+    </div>
+
+    <div class="split">
+      <figure class="media">
+        <img src="images/indexer-drivetrain.png" alt="CAD view of the indexer and drivetrain assembly on the green frame, showing mecanum wheels, front intake guide and the flower indexer">
+        <figcaption>CAD view · <em>indexer and drivetrain</em> assembly. The drivetrain wheels sit at the four corners; the intake and flower occupy the middle.</figcaption>
+      </figure>
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M9 9h6v6H9z"/></svg></span>
+          At a glance
+        </h3>
+        <div class="chips">
+          <span class="chip"><i></i>4× 6000 RPM goBILDA motors</span>
+          <span class="chip"><i></i>4× 96 mm mecanum wheels</span>
+          <span class="chip"><i></i>4× 20T HTD5 pulleys</span>
+          <span class="chip"><i></i>4× 64T 5M belts</span>
+          <span class="chip"><i></i>IMU (yaw)</span>
+        </div>
+        <ul class="feature-list">
+          <li><strong>Wheels:</strong> 96 mm Mecanum Wheel, left slant, 70A durometer, bearing-supported rollers (goBILDA 3213-3606-0002; CAD has 2 direct + 2 mirrored).</li>
+          <li><strong>Motors:</strong> one 6000 RPM motor per wheel. In code, the left motors are reversed so positive power drives all four wheels forward.</li>
+          <li><strong>Encoder mode:</strong> all four motors run in <code>RUN_USING_ENCODER</code>.</li>
+          <li><strong>IMU:</strong> Control Hub IMU with logo facing <code>UP</code> and USB facing <code>FORWARD</code>; pressing <kbd>A</kbd> resets yaw to zero.</li>
+          <li><strong>Speed presets:</strong> <code>precision_speed = 0.5</code> and <code>super_precision_speed = 0.333</code> are defined in <code>drivetrain.java</code> but not wired to a button yet.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Mecanum mixer -->
+    <div class="card pad mt-24">
+      <div class="flex-between" style="margin-bottom:18px">
+        <h3 class="card-title" style="margin:0">
+          <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#0a1915"/><circle cx="15" cy="12" r="2" fill="#0a1915"/><circle cx="7" cy="18" r="2" fill="#0a1915"/></svg></span>
+          Interactive: mecanum mixer lab
+        </h3>
+        <span class="note" style="margin:0">Move the sliders — same math as <code>driveRobotRelative()</code></span>
+      </div>
+      <div class="mixer">
+        <div class="sliders">
+          <div class="slider-row">
+            <label for="mixF">Forward / back <output id="outF">+0.50</output></label>
+            <input id="mixF" type="range" min="-1" max="1" step="0.05" value="0.5" aria-label="Forward input">
+          </div>
+          <div class="slider-row">
+            <label for="mixR">Strafe right <output id="outR">+0.30</output></label>
+            <input id="mixR" type="range" min="-1" max="1" step="0.05" value="0.3" aria-label="Strafe input">
+          </div>
+          <div class="slider-row">
+            <label for="mixT">Rotate right <output id="outT">+0.20</output></label>
+            <input id="mixT" type="range" min="-1" max="1" step="0.05" value="0.2" aria-label="Rotate input">
+          </div>
+          <div class="wheel-bars" aria-live="polite">
+            <div class="wheel-row"><span>FL</span><div class="bar"><b id="barFL"></b></div><output id="valFL">0.00</output></div>
+            <div class="wheel-row"><span>FR</span><div class="bar"><b id="barFR"></b></div><output id="valFR">0.00</output></div>
+            <div class="wheel-row"><span>BL</span><div class="bar"><b id="barBL"></b></div><output id="valBL">0.00</output></div>
+            <div class="wheel-row"><span>BR</span><div class="bar"><b id="barBR"></b></div><output id="valBR">0.00</output></div>
+          </div>
+        </div>
+        <div class="mixer-stage">
+          <div class="mixer-robot" id="mixerRobot" aria-hidden="true">
+            <span class="nose"></span>
+            <span class="bot-body"></span>
+            <span class="w fl"></span><span class="w fr"></span><span class="w bl"></span><span class="w br"></span>
+            <svg width="110" height="110" viewBox="-55 -55 110 110" style="position:absolute;inset:20px">
+              <path d="M0 -20 V20 M0 -20 l-8 10 M0 -20 l8 10" stroke="rgba(214,239,228,.75)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(0)"/>
+            </svg>
+          </div>
+          <span class="mixer-time">Preview · not to scale</span>
+        </div>
+      </div>
+      <pre class="code mt-16"><span class="c">// driveRobotRelative(forward, right, rotate) — from mechanisms/drivetrain.java</span>
+FrontLeft  = forward + right + rotate    FrontRight = forward - right - rotate
+BackLeft   = forward - right + rotate    BackRight  = forward + right - rotate
+<span class="c">// proportionally scale all wheels so no value exceeds 1.0</span>
+maxPower = max(1.0, |FL|, |FR|, |BL|, |BR|)   →   output = maxSpeed × raw / maxPower</pre>
+    </div>
+
+    <!-- Field-centric vs robot-centric -->
+    <div class="split mt-24">
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
+          Field-relative mode <small>Hold left bumper while driving</small>
+        </h3>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">Robot-relative mode is the default. When you hold the <strong>left bumper</strong>, <code>driveFieldRelative()</code> takes its joystick direction, rotates it by the robot's yaw from the IMU, and then feeds the normal mecanum mixer. Pushing forward on the stick now moves toward the far wall, no matter which way the robot faces.</p>
+        <pre class="code"><span class="c">// rotate stick vector into the robot's frame</span>
+<span class="t">theta</span> = atan2(forward, right);
+<span class="t">r</span> = hypot(right, forward);
+<span class="t">theta</span> -= imu.getRobotYawPitchRollAngles().getYaw(RADIANS);
+<span class="t">newForward</span> = r * sin(theta);
+<span class="t">newRight</span>   = r * cos(theta);
+driveRobotRelative(newForward, newRight, rotate);</pre>
+      </div>
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M12 20V6M12 6l-5 6M12 6l5 6"/></svg></span>
+          Robot-relative vs field-relative
+        </h3>
+        <div class="svg-scroll compact" style="padding:4px 0 0">
+          <svg class="diagram" viewBox="0 0 560 250" role="img" aria-label="Two diagrams comparing robot-relative drive, where pushing forward moves toward the robot's nose, and field-relative drive, where pushing forward always moves toward the far wall.">
+            <!-- panel 1 -->
+            <rect x="2" y="2" width="268" height="246" rx="16" fill="rgba(4,12,10,.5)" stroke="rgba(126,255,196,.16)"/>
+            <text x="18" y="28" font-size="12" font-weight="800" fill="#9bb8ac" letter-spacing="1.2">ROBOT-RELATIVE · default</text>
+            <path d="M134 50 V96" stroke="rgba(126,255,196,.28)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <text x="143" y="66" font-size="10.5" fill="#6f8b80">field forward</text>
+            <g transform="translate(134 166) rotate(-28)">
+              <rect x="-34" y="-46" width="68" height="92" rx="12" fill="rgba(74,222,128,.12)" stroke="#4ade80" stroke-width="2"/>
+              <rect x="-48" y="-36" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="-36" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="-48" y="8" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="8" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <path d="M0 30 V-52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowCyan)"/>
+              <circle cx="0" cy="0" r="5" fill="#facc15"/>
+            </g>
+            <text x="26" y="232" font-size="11.5" fill="#d6efe4" font-weight="650">Stick ↑ follows the robot's nose.</text>
+            <!-- panel 2 -->
+            <rect x="290" y="2" width="268" height="246" rx="16" fill="rgba(4,12,10,.5)" stroke="rgba(126,255,196,.16)"/>
+            <text x="306" y="28" font-size="12" font-weight="800" fill="#bfe6ff" letter-spacing="1.2">FIELD-RELATIVE · hold LB</text>
+            <path d="M424 62 V220" stroke="rgba(126,255,196,.22)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <text x="434" y="76" font-size="10.5" fill="#6f8b80">field forward</text>
+            <g transform="translate(422 166) rotate(-28)">
+              <rect x="-34" y="-46" width="68" height="92" rx="12" fill="rgba(74,222,128,.12)" stroke="#4ade80" stroke-width="2"/>
+              <rect x="-48" y="-36" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="-36" width="12" height="28" rx="4" fill="#38bdf8" stroke="rgba(214,239,228,.4)"/>
+              <rect x="-48" y="8" width="12" height="28" rx="4" fill="#0f172a" stroke="rgba(214,239,228,.4)"/>
+              <rect x="36" y="8" width="12" height="28" rx="4" fill="#38bdf8" stroke="rgba(214,239,228,.4)"/>
+              <circle cx="0" cy="0" r="5" fill="#facc15"/>
+            </g>
+            <path d="M422 196 V64" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowCyan)"/>
+            <path d="M334 82 A 96 96 0 0 1 394 66" fill="none" stroke="rgba(250,204,21,.7)" stroke-width="2.4" marker-end="url(#arrowYellow)"/>
+            <text x="306" y="232" font-size="11.5" fill="#d6efe4" font-weight="650">Stick ↑ always heads toward the far wall.</text>
+          </svg>
+        </div>
+        <div class="callout blue mt-16">
+          <span class="ci">ℹ️</span>
+          <div><b>Small mismatch in the current code:</b> the telemetry line says “Hold left bumper to drive in robot relative”, but the <code>if (gamepad1.left_bumper)</code> branch actually calls <code>driveFieldRelative()</code>. The code behavior is the useful one — the on-screen text should be updated.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="card-title mt-24" style="font-size:1.3rem">
+      <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M8 6l10 6-10 6z"/></svg></span>
+      Watch: mecanum drive explained
+    </h3>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/Sotr52xJRUs" title="Field-Centric Drive Explained for FTC Robots | Mecanum Drive Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>Field-Centric Drive Explained for FTC Robots</b><span>Studica News — visual mecanum drive demo</span><a class="yt" href="https://www.youtube.com/watch?v=Sotr52xJRUs" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/Ccdb-m7f6nQ" title="FIRST Steps to FTC Coding (#3): Robot Centric vs. Field Centric Drive" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>Robot Centric vs. Field Centric Drive</b><span>Loose Screws FTC — how the field-centric code works</span><a class="yt" href="https://www.youtube.com/watch?v=Ccdb-m7f6nQ" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/r7hnSRsAvHc" title="Mecanum Drivetrain - Final Assembly" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>Mecanum Drivetrain · Final Assembly</b><span>REV Robotics — how a mecanum drivetrain goes together</span><a class="yt" href="https://www.youtube.com/watch?v=r7hnSRsAvHc" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTAKE & INDEXER ================= -->
+<section class="section" id="intake">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow blue"><span class="dot"></span>Subsystem 02 · Intake &amp; Indexer</span>
+      <h2>From the floor to the ramp: guide, grip, and the “flower”</h2>
+      <p>The front of the robot is a wide, open <strong>intake guide</strong>. Two 6000 RPM motors pull pollen toward the center, where the <strong>flower</strong> — five soft 48 mm Gecko wheels on a rotating plate — indexes balls and hands them to the ramp and shooter.</p>
+    </div>
+
+    <!-- Ball path -->
+    <div class="card">
+      <div class="svg-scroll">
+        <svg viewBox="0 0 1120 330" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Animated ball path diagram: a pollen ball rolls from the field into the intake guide, through the rotating flower indexer, up the ramp, and out of the shooter and turret.">
+          <rect x="0" y="0" width="1120" height="330" rx="20" fill="rgba(4,12,10,.45)"/>
+          <rect x="0" y="0" width="1120" height="330" rx="20" fill="url(#gridPat)"/>
+          <!-- stations background -->
+          <g fill="rgba(19,44,37,.6)" stroke="rgba(126,255,196,.14)">
+            <rect x="22" y="74" width="172" height="196" rx="18"/>
+            <rect x="212" y="74" width="176" height="196" rx="18"/>
+            <rect x="408" y="74" width="214" height="196" rx="18"/>
+            <rect x="642" y="74" width="150" height="196" rx="18"/>
+            <rect x="812" y="46" width="286" height="224" rx="18"/>
+          </g>
+          <!-- guide path -->
+          <path id="ballPath" d="M 86 190 L 300 190 L 520 190 C 610 190, 660 178, 730 174 L 840 168 C 900 164, 960 136, 1034 86" fill="none" stroke="rgba(126,255,196,.25)" stroke-width="2" stroke-dasharray="5 11" class="flow-dash"/>
+          <!-- station 1: field ball -->
+          <g transform="translate(92 176)">
+            <line x1="-52" y1="40" x2="56" y2="40" stroke="rgba(126,255,196,.35)" stroke-width="2" stroke-dasharray="4 4"/>
+            <g transform="translate(-8 -14)">
+              <circle r="23" fill="url(#ballGrad)"/>
+              <g fill="rgba(146,64,14,.55)"><circle cx="-8" cy="-7" r="3.4"/><circle cx="8" cy="-1" r="3.4"/><circle cx="-2" cy="10" r="3.4"/></g>
+            </g>
+          </g>
+          <!-- station 2: intake guide -->
+          <g transform="translate(300 150)">
+            <path d="M-66 -26 L-42 -26 L-28 34 L-66 46 Z" fill="rgba(56,189,248,.2)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M66 -26 L42 -26 L28 34 L66 46 Z" fill="rgba(56,189,248,.2)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <g class="spin-slow"><circle cx="-22" cy="4" r="17" fill="rgba(15,23,42,.9)" stroke="rgba(214,239,228,.5)" stroke-width="2"/><path d="M-22 -9v26M-35 4h26M-31 -5l18 18M-13 -5l-18 18" stroke="rgba(214,239,228,.45)" stroke-width="1.5"/></g>
+            <g class="spin-slow rev"><circle cx="22" cy="4" r="17" fill="rgba(15,23,42,.9)" stroke="rgba(214,239,228,.5)" stroke-width="2"/><path d="M22 -9v26M9 4h26M13 -5l18 18M31 -5l-18 18" stroke="rgba(214,239,228,.45)" stroke-width="1.5"/></g>
+          </g>
+          <!-- station 3: flower -->
+          <g transform="translate(515 170)">
+            <circle r="66" fill="rgba(250,204,21,.06)" stroke="rgba(250,204,21,.35)" stroke-width="1.6" stroke-dasharray="4 6"/>
+            <g class="spin-slow">
+              <g fill="#fde68a" stroke="#ca8a04" stroke-width="2">
+                <circle cx="0" cy="-42" r="14"/><circle cx="40" cy="-13" r="14"/><circle cx="25" cy="34" r="14"/><circle cx="-25" cy="34" r="14"/><circle cx="-40" cy="-13" r="14"/>
+              </g>
+            </g>
+            <circle r="18" fill="#facc15" stroke="#92400e" stroke-width="2.5"/>
+            <circle r="5" fill="#92400e"/>
+          </g>
+          <!-- station 4: ramp -->
+          <g transform="translate(716 170)">
+            <path d="M-56 44 L48 -40 L64 -40 L-40 44 Z" fill="rgba(56,189,248,.16)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M-30 40 L40 -18" stroke="rgba(126,255,196,.35)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <path d="M-46 -30 h60" stroke="rgba(214,239,228,.25)" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>
+          <!-- station 5: shooter/turret -->
+          <g transform="translate(936 150)">
+            <circle cx="0" cy="10" r="48" fill="rgba(96,165,250,.1)" stroke="rgba(167,139,250,.45)" stroke-width="1.8" stroke-dasharray="4 6"/>
+            <circle cx="14" cy="-6" r="34" fill="rgba(15,23,42,.92)" stroke="rgba(214,239,228,.65)" stroke-width="3"/>
+            <circle cx="14" cy="-6" r="34" fill="none" stroke="rgba(214,239,228,.28)" stroke-width="7" stroke-dasharray="3 7" class="spin-slow"/>
+            <circle cx="14" cy="-6" r="9" fill="#facc15" stroke="#92400e" stroke-width="2"/>
+            <path d="M-26 -34 C -4 -62, 42 -62, 62 -32" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-44 40 h60" stroke="rgba(167,139,250,.5)" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M110 -74 l30 -26" stroke="rgba(250,204,21,.7)" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>
+          <!-- animated balls -->
+          <g>
+            <g>
+              <circle r="12" fill="url(#ballGrad)"/>
+              <circle cx="-3" cy="-3" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="4" cy="1" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="0" cy="6" r="2" fill="rgba(146,64,14,.5)"/>
+              <animateMotion dur="6.4s" repeatCount="indefinite" begin="0s" rotate="0"><mpath href="#ballPath" xlink:href="#ballPath"/></animateMotion>
+            </g>
+            <g>
+              <circle r="12" fill="url(#ballGrad)"/>
+              <circle cx="-3" cy="-3" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="4" cy="1" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="0" cy="6" r="2" fill="rgba(146,64,14,.5)"/>
+              <animateMotion dur="6.4s" repeatCount="indefinite" begin="-2.1s" rotate="0"><mpath href="#ballPath" xlink:href="#ballPath"/></animateMotion>
+            </g>
+            <g>
+              <circle r="12" fill="url(#ballGrad)"/>
+              <circle cx="-3" cy="-3" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="4" cy="1" r="2.2" fill="rgba(146,64,14,.55)"/><circle cx="0" cy="6" r="2" fill="rgba(146,64,14,.5)"/>
+              <animateMotion dur="6.4s" repeatCount="indefinite" begin="-4.2s" rotate="0"><mpath href="#ballPath" xlink:href="#ballPath"/></animateMotion>
+            </g>
+          </g>
+          <!-- labels -->
+          <g text-anchor="middle">
+            <text x="108" y="302" font-size="15" font-weight="800" fill="#edf7f2">1 · Pollen on field</text>
+            <text x="108" y="320" font-size="11.5" fill="#9bb8ac">game piece</text>
+            <text x="300" y="302" font-size="15" font-weight="800" fill="#edf7f2">2 · Intake guide</text>
+            <text x="300" y="320" font-size="11.5" fill="#9bb8ac">funnel + 2× 6000 RPM motors</text>
+            <text x="515" y="302" font-size="15" font-weight="800" fill="#edf7f2">3 · Flower indexer</text>
+            <text x="515" y="320" font-size="11.5" fill="#9bb8ac">5× 48 mm Gecko wheels + servo</text>
+            <text x="717" y="302" font-size="15" font-weight="800" fill="#edf7f2">4 · Ramp</text>
+            <text x="717" y="320" font-size="11.5" fill="#9bb8ac">lift to shooter</text>
+            <text x="955" y="302" font-size="15" font-weight="800" fill="#edf7f2">5 · Shooter + turret</text>
+            <text x="955" y="320" font-size="11.5" fill="#9bb8ac">6000 RPM flywheel + hood</text>
+          </g>
+        </svg>
+      </div>
+      <div class="scroll-hint">↔ Scroll the diagram sideways to see all five stations.</div>
+    </div>
+
+    <div class="split mt-24">
+      <figure class="media warm tall">
+        <img src="images/intake-indexer-closeup.png" alt="Close-up CAD crop of the intake guide at the front of the robot, blue funnel plates, with Gecko wheels and the yellow flower mechanism behind it">
+        <figcaption>CAD close-up · the blue intake guide at the front, with Gecko wheels feeding toward the yellow flower assembly.</figcaption>
+      </figure>
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18l-4 8H7z"/><circle cx="8" cy="18" r="2.4"/><circle cx="16" cy="18" r="2.4"/></svg></span>
+          What is inside the intake &amp; indexer
+        </h3>
+        <div class="chips">
+          <span class="chip cyan"><i></i>2× 6000 RPM motors (mirrored)</span>
+          <span class="chip yellow"><i></i>1× Torque Servo + Servo Hub</span>
+          <span class="chip"><i></i>5× 48 mm Gecko wheels (30A)</span>
+          <span class="chip"><i></i>3 belts</span>
+        </div>
+        <ul class="feature-list">
+          <li><strong>Intake guide:</strong> wide 3D-printed funnel and ramp at the front of the frame. CAD names: <em>Intake Guide</em>, <em>Intake Guide – alt</em>, <em>Ramp</em>, <em>Ramp – alt</em>, <em>Guide Mount</em>.</li>
+          <li><strong>Drive motors:</strong> two mirrored 6000 RPM goBILDA motors (BOM item 14) drive the intake/indexer through 24T HTD5 pulleys and belts.</li>
+          <li><strong>Belts:</strong> the <em>indexer/intake/flower</em> part studio models three belts — two 2 mm GT2 belts (6 mm wide) and one HTD5 5 mm belt — matching the BOM’s <strong>80T 2M</strong>, <strong>150T 2M</strong> and <strong>30T 5M</strong> belts.</li>
+          <li><strong>Flower:</strong> <em>Flower Plate</em> (×2), <em>Flower Pulley</em>, <em>Flower Ramp</em>, <em>Flower Servo Plate</em> (×4), <em>Flower Servo Standoff</em>, plus chub spacers. It carries the five 48 mm Gecko wheels.</li>
+          <li><strong>Servo:</strong> one goBILDA <strong>Torque Servo</strong> with a <strong>Servo Hub</strong> is mounted to the flower servo plate — it moves the flower/indexer mechanism.</li>
+          <li><strong>Compression:</strong> master variables set <code>pollen_compression = 3 mm</code> (main path) and <code>pollen_compression_intake = 5 mm</code> (intake) so the Gecko wheels squeeze the ball for grip.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-3 mt-24">
+      <div class="card mini">
+        <h4><span style="color:var(--cyan)">①</span> Collect</h4>
+        <p>The open blue guide lines up the ball with the center of the robot while the 6000 RPM motors pull it in. Two mirrored motors give symmetric drive on both sides of the intake.</p>
+      </div>
+      <div class="card mini">
+        <h4><span style="color:var(--yellow)">②</span> Index</h4>
+        <p>The flower holds five compliant Gecko wheels around a pulley. As the assembly turns, the wheels grip one pollen at a time and move it onto the ramp. The Torque Servo adjusts the flower plate.</p>
+      </div>
+      <div class="card mini">
+        <h4><span style="color:var(--violet)">③</span> Feed</h4>
+        <p>The ramp raises the ball into the shooter. In CAD the whole path is packed under the turret so the ball never travels far before launch.</p>
+      </div>
+    </div>
+
+    <h3 class="card-title mt-24" style="font-size:1.3rem">
+      <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M8 6l10 6-10 6z"/></svg></span>
+      Watch: BIOBUZZ intakes &amp; indexers
+    </h3>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/qBf7JqTULio" title="A Pretty SWYFT Intake | FTC BIOBUZZ Ri30H" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>A Pretty SWYFT Intake · FTC BIOBUZZ Ri30H</b><span>SWYFT Robotics — 6000 RPM intake roller concept for this season</span><a class="yt" href="https://www.youtube.com/watch?v=qBf7JqTULio" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/dwSMHCqFDyY" title="FTC Decode Indexing Intake Full Width | Lorentz Engineering" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>Indexing Intake · Full Width</b><span>Lorentz Engineering — vectored intake wheels that also index</span><a class="yt" href="https://www.youtube.com/watch?v=dwSMHCqFDyY" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/s_4Xvi8vru4" title="Programming and Implementing Servos in FTC" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>Programming and Implementing Servos in FTC</b><span>goBILDA — useful for the flower’s Torque Servo</span><a class="yt" href="https://www.youtube.com/watch?v=s_4Xvi8vru4" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHOOTER & TURRET ================= -->
+<section class="section" id="shooter">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow violet"><span class="dot"></span>Subsystem 03 · Shooter &amp; Turret</span>
+      <h2>A rotating turret with a hooded flywheel shooter</h2>
+      <p>On top of the frame sits the scoring module. A single 6000 RPM motor spins a 96 mm Hogback flywheel, a curved hood shapes the launch, and a gear train with three Torque Servos rotates the turret and adjusts the hood.</p>
+    </div>
+
+    <div class="split rev">
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico violet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+          What is inside the shooter &amp; turret
+        </h3>
+        <div class="chips">
+          <span class="chip violet"><i></i>1× 6000 RPM motor</span>
+          <span class="chip violet"><i></i>3× Torque Servos</span>
+          <span class="chip violet"><i></i>2× Servo Hubs</span>
+          <span class="chip yellow"><i></i>96 mm Hogback flywheel</span>
+        </div>
+        <ul class="feature-list">
+          <li><strong>Flywheel:</strong> one 96 mm Hogback Wheel (goBILDA) is the launch wheel, driven by a single 6000 RPM motor through 24T HTD5 pulleys and 2 mm belts (95T and 110T).</li>
+          <li><strong>Hood:</strong> the CAD has both an <em>Adjustable Hood</em> and a <em>Static Hood</em>, plus hood/brace plates. A curved hood guides the ball against the flywheel and sets the launch angle.</li>
+          <li><strong>Turret rotation:</strong> turret gearbox plate, turret static plate, bottom ring plate and main gear. The BOM’s spur gears — <strong>25T, 35T ×2, 50T, 30T</strong> — and a <strong>12T servo gear (25T spline)</strong> form the drive train that turns the turret.</li>
+          <li><strong>Servos:</strong> three goBILDA Torque Servos (2 + 1 mirrored) with two Servo Hubs handle turret and hood motion; the shooter part studio also includes <em>servo spacer</em> and <em>S – Servo Gear (GB)</em> features.</li>
+          <li><strong>Structure:</strong> two shooter main plates, shooter brace, hood brace, 3 mm shafts and bearings (6× MR74zz, 12× f410m assemblies).</li>
+        </ul>
+      </div>
+      <figure class="media tall">
+        <img src="images/shooter-turret.png" alt="CAD render of the shooter and turret assembly: blue side plates, black flywheel at the top, yellow belt/pulley, curved hood, large blue turret gear ring on a green base plate">
+        <figcaption>CAD view · <em>shooter/turret</em> assembly: flywheel between blue side plates, curved hood, and the big turret ring gear.</figcaption>
+      </figure>
+    </div>
+
+    <div class="card mt-24">
+      <div class="svg-wrap" style="padding-bottom:4px">
+        <div class="flex-between" style="margin-bottom:4px">
+          <h3 class="card-title" style="margin:0">
+            <span class="ico violet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 20V9h10v11M9 9V5h6v4M12 2v3"/></svg></span>
+            <span>Anatomy of the scoring module<small>Side view (left) and top view of the turret ring (right)</small></span>
+          </h3>
+        </div>
+      </div>
+      <div class="svg-scroll compact wide" style="padding-top:0">
+        <svg class="diagram" viewBox="0 0 900 380" role="img" aria-label="Diagram of the shooter and turret anatomy: side view with flywheel, hood, motor and gearbox; top view with turret ring, gear teeth, three servos and rotation arrow.">
+          <rect x="0" y="0" width="900" height="380" rx="20" fill="rgba(4,12,10,.35)"/>
+          <!-- divider -->
+          <line x1="520" y1="26" x2="520" y2="354" stroke="rgba(126,255,196,.12)" stroke-dasharray="4 6"/>
+          <!-- ===== side view ===== -->
+          <text x="28" y="34" font-size="12" font-weight="800" fill="#d6efe4" letter-spacing="1.4">SIDE VIEW · FLYWHEEL + HOOD</text>
+          <!-- base and tower -->
+          <path d="M70 322 H 478" stroke="rgba(126,255,196,.5)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M108 322 L 132 262 L 418 262 L 442 322 Z" fill="rgba(56,189,248,.09)" stroke="rgba(56,189,248,.4)" stroke-width="2"/>
+          <!-- ring gear -->
+          <ellipse cx="270" cy="262" rx="150" ry="18" fill="none" stroke="rgba(167,139,250,.6)" stroke-width="8" stroke-dasharray="4 5"/>
+          <!-- turret support plates -->
+          <path d="M176 250 L214 122 H326 L364 250" fill="rgba(74,222,128,.07)" stroke="rgba(74,222,128,.55)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M214 122 H326" stroke="rgba(74,222,128,.55)" stroke-width="2.5"/>
+          <!-- motor -->
+          <rect x="128" y="176" width="46" height="52" rx="8" fill="#0f172a" stroke="rgba(214,239,228,.45)" stroke-width="2"/>
+          <circle cx="151" cy="202" r="12" fill="none" stroke="rgba(214,239,228,.35)" stroke-width="2"/>
+          <!-- belt/pulley -->
+          <path d="M172 190 H 240 M172 214 H 240" stroke="rgba(250,204,21,.55)" stroke-width="3" stroke-dasharray="5 4"/>
+          <!-- flywheel -->
+          <g transform="translate(300 150)">
+            <circle r="62" fill="rgba(15,23,42,.95)" stroke="rgba(214,239,228,.65)" stroke-width="3"/>
+            <circle r="62" fill="none" stroke="rgba(214,239,228,.3)" stroke-width="10" stroke-dasharray="3 8" class="spin-slow"/>
+            <circle r="20" fill="rgba(250,204,21,.85)" stroke="#92400e" stroke-width="2.5"/>
+            <circle r="5" fill="#92400e"/>
+          </g>
+          <!-- hood -->
+          <path d="M336 78 C 390 76, 438 104, 456 148" fill="none" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>
+          <path d="M364 108 C 400 110, 426 128, 438 158" fill="none" stroke="rgba(244,114,182,.45)" stroke-width="3" stroke-dasharray="5 4"/>
+          <!-- ball leaving -->
+          <g transform="translate(432 108)">
+            <circle r="13" fill="url(#ballGrad)"/>
+            <path d="M20 -12 L52 -42" stroke="rgba(250,204,21,.75)" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arrowYellow)"/>
+          </g>
+          <!-- callouts side -->
+          <g font-size="11.5" font-weight="700" fill="#d6efe4">
+            <rect x="24" y="84" width="112" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(250,204,21,.4)"/>
+            <text x="34" y="101">Flywheel 96 mm</text>
+            <path d="M136 97 L 240 122" stroke="rgba(250,204,21,.55)" stroke-width="1.5" fill="none" marker-end="url(#arrowYellow)"/>
+            <rect x="24" y="230" width="108" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(74,222,128,.4)"/>
+            <text x="34" y="247">Turret ring gear</text>
+            <path d="M132 243 L 156 258" stroke="rgba(74,222,128,.6)" stroke-width="1.5" fill="none" marker-end="url(#arrowGreen)"/>
+            <rect x="382" y="286" width="124" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(244,114,182,.4)"/>
+            <text x="392" y="303">Curved hood</text>
+            <path d="M418 286 L 440 160" stroke="rgba(244,114,182,.55)" stroke-width="1.5" fill="none"/>
+            <rect x="372" y="176" width="130" height="26" rx="8" fill="rgba(8,22,18,.92)" stroke="rgba(56,189,248,.4)"/>
+            <text x="382" y="193">6000 RPM motor</text>
+            <path d="M372 190 L 180 196" stroke="rgba(56,189,248,.5)" stroke-width="1.5" fill="none"/>
+          </g>
+          <text x="250" y="356" text-anchor="middle" font-size="11.5" fill="#6f8b80">Ball is squeezed between the spinning flywheel and the hood, then launched.</text>
+          <!-- ===== top view ===== -->
+          <text x="544" y="34" font-size="12" font-weight="800" fill="#d6efe4" letter-spacing="1.4">TOP VIEW · TURRET RING</text>
+          <g transform="translate(704 214)">
+            <circle r="112" fill="rgba(56,189,248,.06)" stroke="rgba(56,189,248,.45)" stroke-width="2"/>
+            <circle r="102" fill="none" stroke="rgba(167,139,250,.65)" stroke-width="12" stroke-dasharray="5 6"/>
+            <circle r="72" fill="rgba(74,222,128,.07)" stroke="#4ade80" stroke-width="2.4"/>
+            <rect x="-34" y="-46" width="68" height="92" rx="14" fill="rgba(96,165,250,.2)" stroke="#60a5fa" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="24" fill="rgba(15,23,42,.95)" stroke="rgba(214,239,228,.6)" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="20" fill="none" stroke="rgba(214,239,228,.3)" stroke-width="6" stroke-dasharray="3 6" class="spin-slow"/>
+            <circle cx="0" cy="0" r="7" fill="#facc15"/>
+            <!-- servos -->
+            <g fill="rgba(167,139,250,.9)" stroke="rgba(237,247,242,.4)" stroke-width="1.5">
+              <rect x="-130" y="-14" width="28" height="28" rx="7"/>
+              <rect x="102" y="-14" width="28" height="28" rx="7"/>
+              <rect x="-14" y="-118" width="28" height="28" rx="7"/>
+            </g>
+            <!-- rotation arrow -->
+            <path d="M-96 -58 A 112 112 0 0 1 -46 -100" fill="none" stroke="rgba(250,204,21,.85)" stroke-width="3" marker-end="url(#arrowYellow)"/>
+            <text x="0" y="-138" text-anchor="middle" font-size="11.5" fill="#fde68a" font-weight="700">3× Torque Servos turn the turret</text>
+            <text x="0" y="152" text-anchor="middle" font-size="11.5" fill="#9bb8ac">Spur gears 25 / 30 / 35 / 50T + 12T servo gear</text>
+          </g>
+        </svg>
+      </div>
+      <div class="scroll-hint">↔ Scroll the diagram sideways to see the turret top view.</div>
+    </div>
+
+    <div class="grid-3 mt-24">
+      <div class="card mini">
+        <h4><span style="color:var(--violet)">①</span> Aim</h4>
+        <p>The turret ring turns the whole shooter assembly on the base plate. Three Torque Servos and the spur-gear train drive the rotation.</p>
+      </div>
+      <div class="card mini">
+        <h4><span style="color:var(--yellow)">②</span> Spin up</h4>
+        <p>One 6000 RPM motor spins the 96 mm Hogback flywheel through 24T HTD5 pulleys and the 95T / 110T 2M belts.</p>
+      </div>
+      <div class="card mini">
+        <h4><span style="color:var(--pink)">③</span> Launch</h4>
+        <p>The curved hood presses the ball against the flywheel and sets its launch angle. The adjustable hood lets that angle change between shots.</p>
+      </div>
+    </div>
+
+    <h3 class="card-title mt-24" style="font-size:1.3rem">
+      <span class="ico violet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M8 6l10 6-10 6z"/></svg></span>
+      Watch: flywheel shooters, hoods &amp; control
+    </h3>
+    <div class="video-grid two">
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/1hN3cKHTlFI" title="My BIOBUZZ Undershooter Prototype (Design, Tests &amp; CAD)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>BIOBUZZ Undershooter Prototype · Design, Tests &amp; CAD</b><span>Brogan M. Pratt — flywheel geometry and hood design for this season</span><a class="yt" href="https://www.youtube.com/watch?v=1hN3cKHTlFI" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/Q_BKq6YykDY" title="How To Make Flywheel Shooters" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>How To Make Flywheel Shooters</b><span>Brogan M. Pratt — single wheel, dual wheel, and hooded shooter layouts</span><a class="yt" href="https://www.youtube.com/watch?v=Q_BKq6YykDY" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/eHVtErHj9lg" title="Shooter Part 1 - FTC Ultimate Goal 2020 - 2021 Prototyping" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>REV Robotics · Shooter Prototyping</b><span>Gear reduction, motor testing and field tests for a flywheel shooter</span><a class="yt" href="https://www.youtube.com/watch?v=eHVtErHj9lg" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/KVPdbWcAyUY" title="PID CONTROL FULL COURSE 1 HOUR: Build &amp; Tuning for Robotic Flywheels" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>PID Control Full Course · Flywheel Tuning</b><span>Brogan M. Pratt — keep the flywheel at a repeatable RPM for consistent shots</span><a class="yt" href="https://www.youtube.com/watch?v=KVPdbWcAyUY" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CODE ================= -->
+<section class="section" id="code">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Software · TeamCode</span>
+      <h2>What the Java code does today</h2>
+      <p>The repository currently has one TeleOp, one finished mechanism class (<code>drivetrain</code>) and one empty placeholder (<code>intakeAndIndex</code>). Here is the full map from gamepad to hardware, plus what is still missing.</p>
+    </div>
+
+    <div class="card pad">
+      <h3 class="card-title">
+        <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M8 6l-11 6 11 6M16 6l11 6-11 6" transform="translate(1 0) scale(.86)"/></svg></span>
+        Code map <small>Gamepad → OpMode → mechanism classes → hardware map names</small>
+      </h3>
+      <div class="arch">
+        <div class="lane-label">Input</div>
+        <div class="arch-row">
+          <div class="arch-box cyan"><b>Left stick Y / X</b><small>drive forward/back and strafe</small></div>
+          <div class="arch-box cyan"><b>Right stick X</b><small>rotate left/right</small></div>
+          <div class="arch-box cyan"><b>A · Left bumper</b><small>reset yaw · field-relative while held</small></div>
+        </div>
+        <div class="arch-arrow">read every loop in runOpMode()</div>
+        <div class="lane-label">OpMode</div>
+        <div class="arch-box center green"><b>Robot_Control.java · @TeleOp</b><small>Calls <code>drivetrain.init()</code>, waits for start, then loops: telemetry → <code>resetYaw()</code> on A → <code>driveFieldRelative()</code> / <code>driveRobotRelative()</code></small></div>
+        <div class="arch-arrow">delegates to mechanism files</div>
+        <div class="lane-label">Mechanisms</div>
+        <div class="arch-row">
+          <div class="arch-box green"><b>mechanisms/drivetrain.java</b><small>✅ <code>init()</code>, <code>setDrivePower()</code>, <code>stopDriving()</code>, <code>resetYaw()</code>, <code>driveRobotRelative()</code>, <code>driveFieldRelative()</code></small></div>
+          <div class="arch-box stub"><b>mechanisms/intakeAndIndex.java</b><small>🟡 Empty stub — only the package line. CAD shows 2 intake/indexer motors + 1 Torque Servo waiting to be mapped.</small></div>
+          <div class="arch-box ghost"><b>shooter / turret</b><small>⬜ No Java class yet. CAD shows 1 shooter motor + 3 Torque Servos.</small></div>
+        </div>
+        <div class="arch-arrow">hardwareMap.get(...) device names</div>
+        <div class="lane-label">Hardware map</div>
+        <div class="arch-row">
+          <div class="arch-box green"><b>Drivetrain devices</b><small><code>front_left_motor</code> · <code>front_right_motor</code> · <code>back_left_motor</code> · <code>back_right_motor</code> · <code>imu</code></small></div>
+          <div class="arch-box stub"><b>Not configured in code yet</b><small>Intake/indexer and shooter/turret device names must match the Robot Controller configuration.</small></div>
+          <div class="arch-box ghost"><b>CAD says</b><small>2 Control Hubs, 7 motors total, 4 Torque Servos, 3 Servo Hubs</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3 mt-24">
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg></span>
+          <span>Robot_Control.java<small>TeleOp entry point</small></span>
+        </h3>
+        <ul class="feature-list">
+          <li>Annotated <code>@TeleOp</code> and extends <code>LinearOpMode</code>.</li>
+          <li>Creates one <code>drivetrain</code> object in a field, then calls <code>drivetrain.init()</code> before <code>waitForStart()</code>.</li>
+          <li>Inside the <code>while (opModeIsActive())</code> loop it shows stick values on telemetry and sends the sticks to the drivetrain every tick.</li>
+          <li><kbd>A</kbd> calls <code>drivetrain.resetYaw()</code>. Holding <kbd>left bumper</kbd> switches to <code>driveFieldRelative()</code>; releasing it uses <code>driveRobotRelative()</code>.</li>
+        </ul>
+      </div>
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></span>
+          <span>mechanisms/drivetrain.java<small>Working mechanism class</small></span>
+        </h3>
+        <ul class="feature-list">
+          <li><strong>Init:</strong> gets the four drive motors and the IMU from <code>hardwareMap</code>, sets left motors to <code>REVERSE</code>, right motors to <code>FORWARD</code>, and selects <code>RUN_USING_ENCODER</code>.</li>
+          <li><strong>IMU setup:</strong> <code>RevHubOrientationOnRobot</code> with logo <code>UP</code>, USB <code>FORWARD</code>.</li>
+          <li><strong>Drive helpers:</strong> <code>setDrivePower()</code> and <code>stopDriving()</code> are available but not used by the TeleOp yet.</li>
+          <li><strong>Constants:</strong> <code>precision_speed = 0.5</code>, <code>super_precision_speed = 0.333</code>; <code>maxSpeed = 1.0</code>.</li>
+        </ul>
+      </div>
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico yellow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><path d="M12 4v16M4 12h16"/><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="4 3"/></svg></span>
+          <span>mechanisms/intakeAndIndex.java<small>Empty placeholder</small></span>
+        </h3>
+        <ul class="feature-list">
+          <li>The file contains only <code>package org.firstinspires.ftc.teamcode.mechanisms;</code> and an empty class body.</li>
+          <li>From the CAD, this subsystem expects <strong>two mirrored 6000 RPM motors</strong> (intake/indexer drive) and <strong>one Torque Servo</strong> (flower mechanism) with a Servo Hub.</li>
+          <li>Next step: add hardware fields, an <code>init()</code> method, and intake/indexer/servo methods following the <code>drivetrain.java</code> pattern — then call them from <code>Robot_Control.java</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="split mt-24">
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 12h4M9 10v4M15.5 11h.01M18 13h.01"/></svg></span>
+          Gamepad 1 controls right now
+        </h3>
+        <div class="table-wrap" style="max-height:none">
+          <table class="simple">
+            <thead><tr><th>Input</th><th>What happens</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Left stick ↑ / ↓</kbd></td><td>Drive forward / backward (<code>-gamepad1.left_stick_y</code>)</td></tr>
+              <tr><td><kbd>Left stick ← / →</kbd></td><td>Strafe left / right (<code>gamepad1.left_stick_x</code>)</td></tr>
+              <tr><td><kbd>Right stick ← / →</kbd></td><td>Rotate left / right (<code>gamepad1.right_stick_x</code>)</td></tr>
+              <tr><td><kbd>A</kbd></td><td>Reset IMU yaw to zero</td></tr>
+              <tr><td><kbd>Hold left bumper</kbd></td><td>Drive field-relative; release for robot-relative</td></tr>
+              <tr><td><em>Intake / indexer / shooter</em></td><td><span style="color:var(--amber)">No controls coded yet</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout mt-16">
+          <span class="ci">⚠️</span>
+          <div><b>Text vs. code:</b> the telemetry line “Hold left bumper to drive in robot relative” is backwards. Holding the bumper calls <code>driveFieldRelative()</code>.</div>
+        </div>
+      </div>
+      <div class="card pad">
+        <h3 class="card-title">
+          <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M8 6l-11 6 11 6M16 6l11 6-11 6" transform="translate(1 0) scale(.86)"/></svg></span>
+          The drive math in one place
+        </h3>
+        <pre class="code"><span class="c">// mechanisms/drivetrain.java</span>
+<span class="k">public void</span> <span class="f">driveRobotRelative</span>(<span class="t">double</span> forward, <span class="t">double</span> right, <span class="t">double</span> rotate) {
+  <span class="t">double</span> FrontLeft  = forward + right + rotate;
+  <span class="t">double</span> FrontRight = forward - right - rotate;
+  <span class="t">double</span> BackRight  = forward + right - rotate;
+  <span class="t">double</span> BackLeft   = forward - right + rotate;
+
+  <span class="t">double</span> maxPower = <span class="n">1.0</span>;
+  <span class="t">double</span> maxSpeed = <span class="n">1.0</span>;
+  maxPower = Math.max(maxPower, Math.abs(FrontLeft));
+  maxPower = Math.max(maxPower, Math.abs(FrontRight));
+  maxPower = Math.max(maxPower, Math.abs(BackRight));
+  maxPower = Math.max(maxPower, Math.abs(BackLeft));
+
+  frontLeftMotor.setPower(maxSpeed * (FrontLeft / maxPower));
+  <span class="c">// …same for frontRight, backLeft, backRight</span>
+}
+
+<span class="c">// Field-relative: rotate the input vector by −yaw, then mix</span>
+<span class="t">theta</span> = Math.atan2(forward, right);
+<span class="t">r</span> = Math.hypot(right, forward);
+<span class="t">theta</span> = AngleUnit.normalizeRadians(theta - yaw);
+newForward = r * Math.sin(theta);
+newRight   = r * Math.cos(theta);</pre>
+      </div>
+    </div>
+
+    <div class="card pad mt-24">
+      <h3 class="card-title">
+        <span class="ico yellow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span>
+        Gap map: what is still to build
+      </h3>
+      <div class="grid-3">
+        <div class="arch-box stub"><b>1 · Intake &amp; indexer class</b><small>Fill <code>intakeAndIndex.java</code>: motor fields, <code>init()</code>, intake power, reverse, flower servo position. Add buttons to <code>Robot_Control.java</code>. Confirm device names in the Robot Controller config.</small></div>
+        <div class="arch-box ghost"><b>2 · Shooter &amp; turret class</b><small>New mechanism class for the flywheel motor, hood servo and turret servos. Use encoder velocity for repeatable shots (PIDF) and a limit/zero routine for the turret.</small></div>
+        <div class="arch-box green"><b>3 · Drive polish + auto</b><small>Wire the unused <code>precision_speed</code> presets to a button, fix the bumper telemetry text, and add autonomous OpModes later.</small></div>
+      </div>
+    </div>
+
+    <h3 class="card-title mt-24" style="font-size:1.3rem">
+      <span class="ico cyan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M8 6l10 6-10 6z"/></svg></span>
+      Watch: FTC Java programming basics
+    </h3>
+    <div class="video-grid two">
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/HurIL-iAeNc" title="FTC Programming 2 of n: TeleOp Program Structure" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>TeleOp Program Structure</b><span>Brandon Pacewic — LinearOpMode init, loop, and gamepad pattern</span><a class="yt" href="https://www.youtube.com/watch?v=HurIL-iAeNc" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/zrMFEw8qxLc" title="PID Control in FTC Tutorial #1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-meta"><b>PID Control in FTC · Tutorial #1</b><span>Thermal Equilibrium — the control loop you will want for the flywheel</span><a class="yt" href="https://www.youtube.com/watch?v=zrMFEw8qxLc" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTS / BOM ================= -->
+<section class="section" id="parts">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow yellow"><span class="dot"></span>Parts explorer · CAD BOM</span>
+      <h2>Every line item from both assembly BOMs</h2>
+      <p>Search, switch tabs, and download the tables. These are the exact Onshape BOM rows for the two sub-assemblies, including quantities. “Mirrored” entries are CAD mirror copies of the same physical part.</p>
+    </div>
+
+    <div class="stats" style="grid-template-columns:repeat(4,1fr);margin-top:0">
+      <div class="stat" style="--accent:var(--green)"><b>46</b><span>lines · indexer &amp; drivetrain</span></div>
+      <div class="stat" style="--accent:var(--violet)"><b>34</b><span>lines · shooter/turret</span></div>
+      <div class="stat" style="--accent:var(--cyan)"><b>80</b><span>lines in total</span></div>
+      <div class="stat" style="--accent:var(--yellow)"><b>7 / 4 / 3</b><span>motors / servos / hubs</span></div>
+    </div>
+
+    <div class="card pad mt-24">
+      <div class="tabs" role="tablist" aria-label="Bill of materials tables">
+        <button class="tab active" role="tab" aria-selected="true" data-bom="bom-indexer">Indexer &amp; Drivetrain · 46</button>
+        <button class="tab" role="tab" aria-selected="false" data-bom="bom-shooter">Shooter / Turret · 34</button>
+        <button class="tab" role="tab" aria-selected="false" data-bom="bom-total">Total Robot · 2</button>
+      </div>
+      <div class="bom-toolbar">
+        <input class="search" id="bomSearch" type="search" placeholder="Filter parts… (e.g. motor, belt, servo, pulley, wheel)" aria-label="Filter parts">
+        <span class="count" id="bomCount">Showing 46 of 46</span>
+        <button class="btn ghost" id="csvBtn" type="button" style="padding:9px 15px;font-size:12.5px">⬇ Download table (CSV)</button>
+      </div>
+
+      <div class="bom-section active" id="bom-indexer">
+        <div class="table-wrap">
+          <table class="bom">
+            <thead><tr><th>#</th><th>Qty</th><th>Part / component</th><th>Part number · vendor · notes</th></tr></thead>
+            <tbody>
+              <tr><td class="idx">1</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">20T HTD5 Pulley</span></td><td></td></tr>
+              <tr><td class="idx">2</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">64T 5M 9mm Wide Belt</span></td><td></td></tr>
+              <tr><td class="idx">3</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Drivetrain Motor Plate</span></td><td></td></tr>
+              <tr><td class="idx">4</td><td class="qty"><span class="qty-pill">×8</span></td><td><span class="part-name">Drivetrain Motor Standoff</span></td><td></td></tr>
+              <tr><td class="idx">5</td><td class="qty"><span class="qty-pill">×8</span></td><td><span class="part-name">Main Standoff</span></td><td></td></tr>
+              <tr><td class="idx">6</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Outer Plate</span></td><td></td></tr>
+              <tr><td class="idx">7</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Short Spacer</span></td><td></td></tr>
+              <tr><td class="idx">8</td><td class="qty"><span class="qty-pill">×12</span></td><td><span class="part-name">56mm Standoff - 8mm REX</span></td><td></td></tr>
+              <tr><td class="idx">9</td><td class="qty"><span class="qty-pill">×18</span></td><td><span class="part-name">8x14x5mm Bearing - Round Bore (GB)</span></td><td></td></tr>
+              <tr><td class="idx">10</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">Long Spacer</span></td><td></td></tr>
+              <tr><td class="idx">11</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">6000rpm Motor - Bare (GB)</span></td><td><span class="part-detail">gb · motors</span></td></tr>
+              <tr><td class="idx">12</td><td class="qty"><span class="qty-pill">×14</span></td><td><span class="part-name">24T HTD5 Pulley</span></td><td></td></tr>
+              <tr><td class="idx">13</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Intake Guide</span></td><td></td></tr>
+              <tr><td class="idx">14</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">6000rpm Motor - Bare (GB)-Mirrored</span></td><td></td></tr>
+              <tr><td class="idx">15</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Intake Guide - alt</span></td><td></td></tr>
+              <tr><td class="idx">16</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Main Plate</span></td><td></td></tr>
+              <tr><td class="idx">17</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Ramp</span></td><td></td></tr>
+              <tr><td class="idx">18</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Ramp - alt</span></td><td></td></tr>
+              <tr><td class="idx">19</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Flower Plate</span></td><td></td></tr>
+              <tr><td class="idx">20</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Flower Pulley</span></td><td></td></tr>
+              <tr><td class="idx">21</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Flower Ramp</span></td><td></td></tr>
+              <tr><td class="idx">22</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">Flower Servo Plate</span></td><td></td></tr>
+              <tr><td class="idx">23</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Flower Servo Standoff</span></td><td></td></tr>
+              <tr><td class="idx">24</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Torque Servo [GB]</span></td><td></td></tr>
+              <tr><td class="idx">25</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Servo Hub (GB)</span></td><td></td></tr>
+              <tr><td class="idx">26</td><td class="qty"><span class="qty-pill">×8</span></td><td><span class="part-name">chub spacer</span></td><td></td></tr>
+              <tr><td class="idx">27</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Control Hub</span></td><td></td></tr>
+              <tr><td class="idx">28</td><td class="qty"><span class="qty-pill">×3</span></td><td><span class="part-name">56mm AluminumShaft - 8mm REX (GB)</span></td><td></td></tr>
+              <tr><td class="idx">29</td><td class="qty"><span class="qty-pill">×5</span></td><td><span class="part-name">48mm Gecko Wheel - 30A (GB)</span></td><td></td></tr>
+              <tr><td class="idx">30</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">56mm Steel Shaft - 8mm REX (GB)</span></td><td></td></tr>
+              <tr><td class="idx">31</td><td class="qty"><span class="qty-pill">×3</span></td><td><span class="part-name">Vectors</span></td><td></td></tr>
+              <tr><td class="idx">32</td><td class="qty"><span class="qty-pill">×3</span></td><td><span class="part-name">Vectors</span></td><td></td></tr>
+              <tr><td class="idx">33</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">Dual Block (GB)</span></td><td></td></tr>
+              <tr><td class="idx">34</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">96mm Mecanum Wheel (Left Slant, 70A Durometer Bearing Supported Rollers) 3213-3606-0002-Mirrored</span></td><td></td></tr>
+              <tr><td class="idx">35</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Pollen</span></td><td></td></tr>
+              <tr><td class="idx">36</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Quad Block (GB)</span></td><td></td></tr>
+              <tr><td class="idx">37</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">1 Hole U-Channel (GB)</span></td><td></td></tr>
+              <tr><td class="idx">38</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Front Brace</span></td><td></td></tr>
+              <tr><td class="idx">39</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">96mm Mecanum Wheel (Left Slant, 70A Durometer Bearing Supported Rollers) 3213-3606-0002</span></td><td><span class="part-detail">PN: 3213-3606-0002 · goBILDA · <a href="https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/" target="_blank" rel="noopener">product page ↗</a></span></td></tr>
+              <tr><td class="idx">40</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Battery Plate</span></td><td></td></tr>
+              <tr><td class="idx">41</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Outside Battery Mount</span></td><td></td></tr>
+              <tr><td class="idx">42</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">12V Battery (GB)</span></td><td></td></tr>
+              <tr><td class="idx">43</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">30T 5M Belt</span></td><td></td></tr>
+              <tr><td class="idx">44</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">80T 2M Belt</span></td><td></td></tr>
+              <tr><td class="idx">45</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">150T 2M Belt</span></td><td></td></tr>
+              <tr><td class="idx">46</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Swingarm</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bom-section" id="bom-shooter">
+        <div class="table-wrap">
+          <table class="bom">
+            <thead><tr><th>#</th><th>Qty</th><th>Part / component</th><th>Part number · vendor · notes</th></tr></thead>
+            <tbody>
+              <tr><td class="idx">1</td><td class="qty"><span class="qty-pill">×12</span></td><td><span class="part-name">Bearing Spacer</span></td><td></td></tr>
+              <tr><td class="idx">2</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Spur gear (25 teeth)</span></td><td></td></tr>
+              <tr><td class="idx">3</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Spur gear (35 teeth)</span></td><td></td></tr>
+              <tr><td class="idx">4</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Spur gear (50 teeth)</span></td><td></td></tr>
+              <tr><td class="idx">5</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Turret Gearbox Plate</span></td><td></td></tr>
+              <tr><td class="idx">6</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">Turret Gearbox Standoff</span></td><td></td></tr>
+              <tr><td class="idx">7</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Turret Static Plate</span></td><td></td></tr>
+              <tr><td class="idx">8</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Servo Hub (GB)</span></td><td></td></tr>
+              <tr><td class="idx">9</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Torque Servo [GB]</span></td><td></td></tr>
+              <tr><td class="idx">10</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Torque Servo [GB]-Mirrored</span></td><td></td></tr>
+              <tr><td class="idx">11</td><td class="qty"><span class="qty-pill">×8</span></td><td><span class="part-name">Dual Block (GB)</span></td><td></td></tr>
+              <tr><td class="idx">12</td><td class="qty"><span class="qty-pill">×3</span></td><td><span class="part-name">56mm AluminumShaft - 8mm REX (GB)</span></td><td></td></tr>
+              <tr><td class="idx">13</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Sonic Hub - 8mm  REX  (GB)</span></td><td></td></tr>
+              <tr><td class="idx">14</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">1 Hole U-Channel (GB)</span></td><td></td></tr>
+              <tr><td class="idx">15</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">bottom ring plate</span></td><td></td></tr>
+              <tr><td class="idx">16</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Hood Brace</span></td><td></td></tr>
+              <tr><td class="idx">17</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Main Gear</span></td><td></td></tr>
+              <tr><td class="idx">18</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Shooter Brace</span></td><td></td></tr>
+              <tr><td class="idx">19</td><td class="qty"><span class="qty-pill">×2</span></td><td><span class="part-name">Shooter Main Plate</span></td><td></td></tr>
+              <tr><td class="idx">20</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Adjustable Hood</span></td><td></td></tr>
+              <tr><td class="idx">21</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Spur gear (30 teeth)</span></td><td></td></tr>
+              <tr><td class="idx">22</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Adjustable Hood flipped</span></td><td></td></tr>
+              <tr><td class="idx">23</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Static Hood</span></td><td></td></tr>
+              <tr><td class="idx">24</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">12t Servo Gear - 25t Spline (GB)</span></td><td></td></tr>
+              <tr><td class="idx">25</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Servo Spacer</span></td><td></td></tr>
+              <tr><td class="idx">26</td><td class="qty"><span class="qty-pill">×6</span></td><td><span class="part-name">MR74zz assembly</span></td><td></td></tr>
+              <tr><td class="idx">27</td><td class="qty"><span class="qty-pill">×12</span></td><td><span class="part-name">f410m assembly</span></td><td></td></tr>
+              <tr><td class="idx">28</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">95T 2M Belt</span></td><td></td></tr>
+              <tr><td class="idx">29</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">110T 2M Belt</span></td><td></td></tr>
+              <tr><td class="idx">30</td><td class="qty"><span class="qty-pill">×4</span></td><td><span class="part-name">24T HTD5 Pulley</span></td><td></td></tr>
+              <tr><td class="idx">31</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">6000rpm Motor - Bare (GB)</span></td><td><span class="part-detail">gb · motors</span></td></tr>
+              <tr><td class="idx">32</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">96mm Hogback Wheel (GB)</span></td><td></td></tr>
+              <tr><td class="idx">33</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">Part 1</span></td><td></td></tr>
+              <tr><td class="idx">34</td><td class="qty"><span class="qty-pill">×10</span></td><td><span class="part-name">8x14x5mm Bearing - Round Bore (GB)</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bom-section" id="bom-total">
+        <div class="table-wrap">
+          <table class="bom">
+            <thead><tr><th>#</th><th>Qty</th><th>Part / component</th><th>Part number · vendor · notes</th></tr></thead>
+            <tbody>
+              <tr><td class="idx">1</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">shooter/turret</span></td><td></td></tr>
+              <tr><td class="idx">2</td><td class="qty"><span class="qty-pill">×1</span></td><td><span class="part-name">indexer and drivetrain</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">The Total Robot Assembly contains the two sub-assemblies; expand them in Onshape to see their full BOMs above.</p>
+      </div>
+      <p class="note">Notes: “Pollen” is the CAD model of the game piece, not a robot part. Vendor and description fields come from the Onshape BOM; blank details mean the CAD row has no part number or vendor.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>Bensalem Ball Juggler · Robot Visual Guide</h4>
+        <p style="font-size:13px;color:var(--muted);max-width:420px">A visual overview of Team 37152 Universal Genesis’s BIOBUZZ robot: CAD assemblies, mechanisms, and the TeamCode that controls them.</p>
+      </div>
+      <div>
+        <h4>Onshape CAD links</h4>
+        <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/9305a12528e1657b6d90565f" target="_blank" rel="noopener">Total Robot Assembly ↗</a>
+        <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/f43c101b578b5742f0ffcb8a" target="_blank" rel="noopener">Indexer and Drivetrain ↗</a>
+        <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/8b9e9f77be902a848f4464c4" target="_blank" rel="noopener">Shooter / Turret ↗</a>
+        <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/2115514175713aa404eb0c7a" target="_blank" rel="noopener">Part Studio: indexer/intake/flower ↗</a>
+        <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/6efe219d6d539b4ea982708d" target="_blank" rel="noopener">Part Studio: shooter ↗</a>
+        <a href="https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/a7f0852f64ac7394ed8e6d64" target="_blank" rel="noopener">Master sketches / layout ↗</a>
+      </div>
+      <div>
+        <h4>Jump to</h4>
+        <a href="#overview">Overview</a>
+        <a href="#drivetrain">Drivetrain</a>
+        <a href="#intake">Intake &amp; Indexer</a>
+        <a href="#shooter">Shooter &amp; Turret</a>
+        <a href="#code">Code &amp; Controls</a>
+        <a href="#parts">Parts / BOM</a>
+      </div>
+    </div>
+    <p class="footer-note">Images are thumbnails rendered from the Onshape document “bensalem ball juggler” (workspace Main), captured December 23, 2026. Part lists, quantities, feature names, and design variables are taken from that CAD data. Code details describe the TeamCode at commit <code>b063e17</code> (“First program”). Embedded videos are hosted by YouTube and belong to their creators. Tip: click a video card to play it right on this page when the guide is opened from a local web server (for example <code>python -m http.server --directory docs/robot-guide 8000</code>); when opened directly from a file, video cards open YouTube in a new tab.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Click-to-play YouTube video cards ---------- */
+  Array.prototype.slice.call(document.querySelectorAll(".video-frame iframe")).forEach(function(frame){
+    var src = frame.getAttribute("src") || "";
+    var m = src.match(/\/embed\/([A-Za-z0-9_-]+)/);
+    if (!m) return;
+    var id = m[1];
+    var title = frame.getAttribute("title") || "YouTube video";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "video-facade";
+    btn.setAttribute("aria-label", "Play video: " + title);
+    btn.innerHTML = '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="">' +
+                    '<span class="play" aria-hidden="true"></span><span class="ytlabel">YouTube</span>';
+    btn.addEventListener("click", function(){
+      if (location.protocol === "file:") {
+        window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener");
+        return;
+      }
+      var ifr = document.createElement("iframe");
+      ifr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+      ifr.title = title;
+      ifr.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+      ifr.setAttribute("allowfullscreen", "");
+      btn.parentNode.replaceChild(ifr, btn);
+    });
+    frame.parentNode.replaceChild(btn, frame);
+  });
+
+  /* ---------- Mecanum mixer lab ---------- */
+  var fEl = document.getElementById("mixF");
+  var rEl = document.getElementById("mixR");
+  var tEl = document.getElementById("mixT");
+  var robot = document.getElementById("mixerRobot");
+
+  function signed(v){
+    var s = (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+    return s;
+  }
+  function setBar(id, val, outId){
+    var bar = document.getElementById(id);
+    var w = Math.min(1, Math.abs(val)) * 50;
+    if (val >= 0) { bar.style.left = "50%"; bar.classList.remove("neg"); }
+    else { bar.style.left = (50 - w) + "%"; bar.classList.add("neg"); }
+    bar.style.width = w + "%";
+    document.getElementById(outId).textContent = signed(val);
+  }
+  function updateMixer(){
+    var f = parseFloat(fEl.value), r = parseFloat(rEl.value), t = parseFloat(tEl.value);
+    document.getElementById("outF").textContent = signed(f);
+    document.getElementById("outR").textContent = signed(r);
+    document.getElementById("outT").textContent = signed(t);
+    var fl = f + r + t, fr = f - r - t, bl = f - r + t, br = f + r - t;
+    var maxPower = Math.max(1, Math.abs(fl), Math.abs(fr), Math.abs(bl), Math.abs(br));
+    fl /= maxPower; fr /= maxPower; bl /= maxPower; br /= maxPower;
+    setBar("barFL", fl, "valFL"); setBar("barFR", fr, "valFR");
+    setBar("barBL", bl, "valBL"); setBar("barBR", br, "valBR");
+    if (robot) robot.style.transform = "translate(" + (r * 34) + "px," + (-f * 34) + "px) rotate(" + (t * 32) + "deg)";
+  }
+  [fEl, rEl, tEl].forEach(function(el){ if (el) el.addEventListener("input", updateMixer); });
+  if (fEl) updateMixer();
+
+  /* ---------- BOM tabs, filter, CSV ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".bom-section"));
+  var search = document.getElementById("bomSearch");
+  var countEl = document.getElementById("bomCount");
+  var activeId = "bom-indexer";
+
+  function rowsOf(id){
+    var sec = document.getElementById(id);
+    return sec ? Array.prototype.slice.call(sec.querySelectorAll("tbody tr")) : [];
+  }
+  function refreshCount(){
+    var rows = rowsOf(activeId);
+    var visible = rows.filter(function(r){ return r.style.display !== "none"; }).length;
+    countEl.textContent = "Showing " + visible + " of " + rows.length;
+  }
+  function applyFilter(){
+    var q = (search.value || "").trim().toLowerCase();
+    sections.forEach(function(sec){
+      Array.prototype.slice.call(sec.querySelectorAll("tbody tr")).forEach(function(row){
+        var txt = row.textContent.toLowerCase();
+        row.style.display = (!q || txt.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+    refreshCount();
+  }
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      activeId = tab.getAttribute("data-bom");
+      tabs.forEach(function(t){ t.classList.toggle("active", t === tab); t.setAttribute("aria-selected", t === tab ? "true" : "false"); });
+      sections.forEach(function(s){ s.classList.toggle("active", s.id === activeId); });
+      refreshCount();
+    });
+  });
+  if (search) search.addEventListener("input", applyFilter);
+
+  var csvBtn = document.getElementById("csvBtn");
+  if (csvBtn) csvBtn.addEventListener("click", function(){
+    var sec = document.getElementById(activeId);
+    var rows = Array.prototype.slice.call(sec.querySelectorAll("tbody tr")).filter(function(r){ return r.style.display !== "none"; });
+    function esc(s){ s = (s || "").replace(/\s+/g, " ").trim(); return '"' + s.replace(/"/g, '""') + '"'; }
+    var lines = ['"Item","Quantity","Part","Details"'];
+    rows.forEach(function(r){
+      var c = r.querySelectorAll("td");
+      lines.push([esc(c[0] && c[0].textContent), esc(c[1] && c[1].textContent), esc(c[2] && c[2].textContent), esc(c[3] && c[3].textContent)].join(","));
+    });
+    var blob = new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = activeId.replace("bom-", "bom-") + ".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  refreshCount();
+})();
+</script>
+</body>
+</html>

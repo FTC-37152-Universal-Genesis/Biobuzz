@@ -1,3 +1,427 @@
+<h1 align="center">Bensalem Ball Juggler</h1>
+
+<p align="center"><strong>BIOBUZZ robot guide · Team 37152 Universal Genesis</strong></p>
+
+<p align="center">
+  <img src="docs/robot-guide/images/robot-overview.png" alt="CAD render of the complete robot: green frame, mecanum wheels, blue intake hopper at the front, yellow flower wheel in the middle, and turret with flywheel and hood on top" width="720">
+</p>
+
+<p align="center"><strong>Drive → Collect → Index → Score</strong></p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#drivetrain">Drivetrain</a> ·
+  <a href="#intake-and-indexer">Intake and indexer</a> ·
+  <a href="#shooter-and-turret">Shooter and turret</a> ·
+  <a href="#code-and-controls">Code and controls</a> ·
+  <a href="#parts-and-bom">Parts and BOM</a> ·
+  <a href="#onshape-cad-and-asset-index">CAD and assets</a>
+</p>
+
+> 🎛️ **Interactive version:** open [`docs/robot-guide/index.html`](docs/robot-guide/index.html) in a browser for the mecanum mixer sliders, searchable BOM tables, CSV download and in-page YouTube videos.
+
+This guide explains the **Bensalem Ball Juggler** in simple words and pictures. It uses the real CAD assemblies from the Onshape document [“bensalem ball juggler”](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7) and the Java code in this repository.
+
+## At a glance
+
+| 7 | 4 | 4 | 5 | 1 | 2 | 80 |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 6000 RPM motors | Torque Servos | 96 mm mecanum wheels | 48 mm Gecko wheels | 96 mm Hogback flywheel | Control Hubs in CAD | BOM line items |
+
+- **7 motors:** 4 for drive, 2 for intake and indexer, 1 for the shooter.
+- **4 servos and 3 Servo Hubs:** 1 servo for the flower, 3 servos for the turret and shooter.
+- **Power and control:** 1× 12V battery and 2× Control Hubs in the CAD.
+- **Printed parts:** the CAD includes PLA and PETG parts for the intake guide, ramp, flower indexer and shooter.
+
+---
+
+## Overview
+
+Every match, the robot repeats one loop: **drive** to a pollen cluster, **collect** it, **index** balls one at a time, and **shoot** them into the goal.
+
+| 01 · MOVE | 02 · COLLECT | 03 · INDEX | 04 · SCORE |
+|:---|:---|:---|:---|
+| **Drivetrain** | **Intake** | **Flower indexer** | **Turret and shooter** |
+| Four mecanum wheels on four 6000 RPM motors, with an IMU for field-relative driving. | An open guide and ramp funnel pollen from the floor into the robot using two 6000 RPM motors. | Five 48 mm Gecko wheels form the “flower”. A servo-driven plate moves the balls. | A 6000 RPM flywheel, adjustable hood, gear train and three Torque Servos aim and launch pollen. |
+
+![Top-down robot blueprint: four mecanum wheels at the corners, intake guide at the front, flower indexer in the middle, turret and shooter at the rear, with labeled callouts](docs/robot-guide/images/robot-blueprint.svg)
+
+**How the systems connect in the current code**
+
+```mermaid
+flowchart LR
+    G["Gamepad 1<br/>sticks · A · left bumper"] --> O["Robot_Control.java<br/>TeleOp loop"]
+    O --> D["drivetrain.java<br/>working"]
+    O -.-> I["intakeAndIndex.java<br/>empty stub"]
+    O -.-> S["shooter + turret<br/>no Java class yet"]
+    D --> DH["4 drive motors + IMU"]
+    I -.-> IH["CAD: 2 motors + 1 servo"]
+    S -.-> SH["CAD: 1 motor + 3 servos"]
+```
+
+**Key CAD design variables**
+
+| Variable | Value | What it controls |
+|:---|:---:|:---|
+| `pollen_compression` | 3 mm | How much the main ball path squeezes a pollen ball. |
+| `pollen_compression_intake` | 5 mm | How much the intake squeezes a pollen ball for grip. |
+
+### Watch: BIOBUZZ robot overviews
+
+*Click a preview to watch the video on YouTube. README files cannot play YouTube players inside the page. The [HTML guide](docs/robot-guide/index.html) can play all 15 videos in the page.*
+
+| [![7759 Autonomous Prime · Behind the Bot](https://i.ytimg.com/vi/vOA4EMBCFhA/hqdefault.jpg)](https://www.youtube.com/watch?v=vOA4EMBCFhA) | [![FTC Starter Bot Overview (BIOBUZZ)](https://i.ytimg.com/vi/UXOh-F85t0o/hqdefault.jpg)](https://www.youtube.com/watch?v=UXOh-F85t0o) | [![How To Program a Mecanum Drivetrain](https://i.ytimg.com/vi/sFCO4du5IZk/hqdefault.jpg)](https://www.youtube.com/watch?v=sFCO4du5IZk) |
+|:---:|:---:|:---:|
+| **7759 Autonomous Prime · Behind the Bot**<br>FUN Robotics Network — a BIOBUZZ robot with intake, transfer, turret and shooter breakdowns. | **FTC Starter Bot Overview (BIOBUZZ™)**<br>goBILDA — official season overview with ground intake and hopper concepts. | **How To Program a Mecanum Drivetrain**<br>Brogan M. Pratt — the Java math behind the code in this repository. |
+
+---
+
+## Drivetrain
+
+Four independent wheels let the robot move forward, strafe sideways and rotate at the same time. The IMU adds a **field-relative** mode, so the sticks stay aligned with the field after the robot turns.
+
+![CAD view of the indexer and drivetrain assembly on the green frame, showing mecanum wheels, the front intake guide and the flower indexer](docs/robot-guide/images/indexer-drivetrain.png)
+
+*CAD view of the **indexer and drivetrain** assembly. The drive wheels sit at the four corners; the intake and flower occupy the middle.*
+
+| Part | Details |
+|:---|:---|
+| **Wheels** | 4× 96 mm Mecanum Wheel, left slant, 70A durometer, bearing-supported rollers (goBILDA 3213-3606-0002). The CAD has 2 direct and 2 mirrored wheels. |
+| **Motors** | 4× 6000 RPM goBILDA motors, one per wheel. The code reverses the left motors, so positive power drives all four wheels forward. |
+| **Drive parts** | 4× 20T HTD5 pulleys and 4× 64T 5M belts. |
+| **Encoders** | All four motors use `RUN_USING_ENCODER`. |
+| **IMU** | Control Hub IMU with the logo facing `UP` and USB facing `FORWARD`. Press **A** to reset yaw to zero. |
+| **Speed presets** | `precision_speed = 0.5` and `super_precision_speed = 0.333` exist in `drivetrain.java`, but no button uses them yet. |
+
+### How the wheels get their power
+
+The method `driveRobotRelative(forward, right, rotate)` mixes the three stick inputs into four wheel powers. Then it scales all four powers down together, so no wheel gets more than 1.0.
+
+```text
+FrontLeft  = forward + right + rotate      FrontRight = forward - right - rotate
+BackLeft   = forward - right + rotate      BackRight  = forward + right - rotate
+
+maxPower = max(1.0, |FL|, |FR|, |BL|, |BR|)
+output   = maxSpeed × raw / maxPower
+```
+
+**Example:** forward `+0.50`, strafe right `+0.30`, rotate right `+0.20`:
+
+| Wheel | Raw value | Output power |
+|:---|:---:|:---:|
+| Front left | 0.50 + 0.30 + 0.20 = **1.00** | **+1.00** |
+| Front right | 0.50 − 0.30 − 0.20 = **0.00** | **0.00** |
+| Back left | 0.50 − 0.30 + 0.20 = **0.40** | **+0.40** |
+| Back right | 0.50 + 0.30 − 0.20 = **0.60** | **+0.60** |
+
+### Robot-relative vs. field-relative drive
+
+**Robot-relative** is the default mode. Push the stick forward, and the robot moves toward its own nose. **Field-relative** is active while you hold the **left bumper**. Push the stick forward, and the robot moves toward the far wall, no matter which way the robot faces.
+
+![Two diagrams comparing robot-relative drive, where pushing forward moves toward the robot's nose, and field-relative drive, where pushing forward always moves toward the far wall](docs/robot-guide/images/field-vs-robot-relative.svg)
+
+The field-relative method rotates the stick vector by the robot yaw from the IMU, then calls the normal mecanum mixer:
+
+```java
+// mechanisms/drivetrain.java
+double theta = Math.atan2(forward, right);
+double r = Math.hypot(right, forward);
+theta = AngleUnit.normalizeRadians(theta -
+        imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
+double newForward = r * Math.sin(theta);
+double newRight = r * Math.cos(theta);
+driveRobotRelative(newForward, newRight, rotate);
+```
+
+> **⚠️ Text vs. code:** the telemetry line says “Hold left bumper to drive in robot relative”, but the `if (gamepad1.left_bumper)` branch actually calls `driveFieldRelative()`. The code behavior is the useful one. The on-screen text should be updated.
+
+### Watch: mecanum drive explained
+
+| [![Field-Centric Drive Explained for FTC Robots](https://i.ytimg.com/vi/Sotr52xJRUs/hqdefault.jpg)](https://www.youtube.com/watch?v=Sotr52xJRUs) | [![Robot Centric vs. Field Centric Drive](https://i.ytimg.com/vi/Ccdb-m7f6nQ/hqdefault.jpg)](https://www.youtube.com/watch?v=Ccdb-m7f6nQ) | [![Mecanum Drivetrain · Final Assembly](https://i.ytimg.com/vi/r7hnSRsAvHc/hqdefault.jpg)](https://www.youtube.com/watch?v=r7hnSRsAvHc) |
+|:---:|:---:|:---:|
+| **Field-Centric Drive Explained for FTC Robots**<br>Studica News — visual mecanum drive demo. | **Robot Centric vs. Field Centric Drive**<br>Loose Screws FTC — how the field-centric code works. | **Mecanum Drivetrain · Final Assembly**<br>REV Robotics — how a mecanum drivetrain goes together. |
+
+---
+
+## Intake and indexer
+
+The front of the robot is a wide, open **intake guide**. Two 6000 RPM motors pull pollen toward the center. There, the **flower** — five soft 48 mm Gecko wheels on a rotating plate — indexes balls and hands them to the ramp and shooter.
+
+![Ball path diagram: a pollen ball rolls from the field into the intake guide, through the rotating flower indexer, up the ramp, and out of the shooter and turret](docs/robot-guide/images/ball-path.svg)
+
+*The five stations of the ball path: field → intake guide → flower indexer → ramp → shooter and turret.*
+
+![Close-up CAD crop of the intake guide at the front of the robot, blue funnel plates, with Gecko wheels and the yellow flower mechanism behind it](docs/robot-guide/images/intake-indexer-closeup.png)
+
+*CAD close-up of the blue intake guide at the front, with Gecko wheels feeding toward the yellow flower assembly.*
+
+| Part | Details |
+|:---|:---|
+| **Intake guide** | Wide 3D-printed funnel and ramp at the front of the frame. CAD names: *Intake Guide*, *Intake Guide – alt*, *Ramp*, *Ramp – alt*, *Guide Mount*. |
+| **Drive motors** | 2× mirrored 6000 RPM goBILDA motors (BOM item 14) drive the intake and indexer through 24T HTD5 pulleys and belts. |
+| **Belts** | The *indexer/intake/flower* part studio models three belts: two 2 mm GT2 belts (6 mm wide) and one HTD5 5 mm belt. They match the BOM’s **80T 2M**, **150T 2M** and **30T 5M** belts. |
+| **Flower** | *Flower Plate* (×2), *Flower Pulley*, *Flower Ramp*, *Flower Servo Plate* (×4), *Flower Servo Standoff*, plus chub spacers. It carries the five 48 mm Gecko wheels. |
+| **Servo** | 1× goBILDA **Torque Servo** with a **Servo Hub** is mounted to the flower servo plate. It moves the flower and indexer mechanism. |
+| **Compression** | Master variables set `pollen_compression = 3 mm` (main path) and `pollen_compression_intake = 5 mm` (intake). The Gecko wheels squeeze the ball for grip. |
+
+| ① Collect | ② Index | ③ Feed |
+|:---|:---|:---|
+| The open blue guide lines up the ball with the center of the robot. Two mirrored 6000 RPM motors give symmetric drive on both sides of the intake. | The flower holds five compliant Gecko wheels around a pulley. As the assembly turns, the wheels grip one pollen at a time and move it onto the ramp. The Torque Servo adjusts the flower plate. | The ramp raises the ball into the shooter. In the CAD, the whole path sits under the turret, so the ball travels a short distance before launch. |
+
+### Watch: BIOBUZZ intakes and indexers
+
+| [![A Pretty SWYFT Intake · FTC BIOBUZZ Ri30H](https://i.ytimg.com/vi/qBf7JqTULio/hqdefault.jpg)](https://www.youtube.com/watch?v=qBf7JqTULio) | [![Indexing Intake · Full Width](https://i.ytimg.com/vi/dwSMHCqFDyY/hqdefault.jpg)](https://www.youtube.com/watch?v=dwSMHCqFDyY) | [![Programming and Implementing Servos in FTC](https://i.ytimg.com/vi/s_4Xvi8vru4/hqdefault.jpg)](https://www.youtube.com/watch?v=s_4Xvi8vru4) |
+|:---:|:---:|:---:|
+| **A Pretty SWYFT Intake · FTC BIOBUZZ Ri30H**<br>SWYFT Robotics — 6000 RPM intake roller concept for this season. | **Indexing Intake · Full Width**<br>Lorentz Engineering — vectored intake wheels that also index. | **Programming and Implementing Servos in FTC**<br>goBILDA — useful for the flower’s Torque Servo. |
+
+---
+
+## Shooter and turret
+
+The scoring module sits on top of the frame. One 6000 RPM motor spins a 96 mm Hogback flywheel. A curved hood shapes the launch. A gear train with three Torque Servos rotates the turret and adjusts the hood.
+
+| Part | Details |
+|:---|:---|
+| **Flywheel** | 1× 96 mm Hogback Wheel (goBILDA) is the launch wheel. One 6000 RPM motor drives it through 24T HTD5 pulleys and 2 mm belts (95T and 110T). |
+| **Hood** | The CAD has both an *Adjustable Hood* and a *Static Hood*, plus hood and brace plates. The curved hood guides the ball against the flywheel and sets the launch angle. |
+| **Turret rotation** | Turret gearbox plate, turret static plate, bottom ring plate and main gear. The BOM’s spur gears — **25T, 35T ×2, 50T, 30T** — and a **12T servo gear (25T spline)** form the drive train that turns the turret. |
+| **Servos** | 3× goBILDA Torque Servos (2 + 1 mirrored) with 2 Servo Hubs handle turret and hood motion. The shooter part studio also has a *servo spacer* and *S – Servo Gear (GB)* features. |
+| **Structure** | Two shooter main plates, shooter brace, hood brace, 3 mm shafts, 6× MR74zz bearings and 12× f410m assemblies. |
+
+![CAD render of the shooter and turret assembly: blue side plates, black flywheel at the top, yellow belt and pulley, curved hood, large blue turret gear ring on a green base plate](docs/robot-guide/images/shooter-turret.png)
+
+*CAD view of the **shooter/turret** assembly: flywheel between blue side plates, curved hood, and the big turret ring gear.*
+
+![Shooter and turret anatomy diagram: side view with flywheel, hood, motor and gearbox; top view with turret ring, gear teeth, three servos and rotation arrow](docs/robot-guide/images/shooter-anatomy.svg)
+
+*Left: side view of the flywheel and curved hood. Right: top view of the turret ring with three Torque Servos.*
+
+| ① Aim | ② Spin up | ③ Launch |
+|:---|:---|:---|
+| The turret ring turns the whole shooter assembly on the base plate. Three Torque Servos and the spur-gear train drive the rotation. | One 6000 RPM motor spins the 96 mm Hogback flywheel through 24T HTD5 pulleys and the 95T / 110T 2M belts. | The curved hood presses the ball against the flywheel and sets its launch angle. The adjustable hood lets that angle change between shots. |
+
+### Watch: flywheel shooters, hoods and control
+
+| [![BIOBUZZ Undershooter Prototype · Design, Tests & CAD](https://i.ytimg.com/vi/1hN3cKHTlFI/hqdefault.jpg)](https://www.youtube.com/watch?v=1hN3cKHTlFI) | [![How To Make Flywheel Shooters](https://i.ytimg.com/vi/Q_BKq6YykDY/hqdefault.jpg)](https://www.youtube.com/watch?v=Q_BKq6YykDY) |
+|:---:|:---:|
+| **BIOBUZZ Undershooter Prototype · Design, Tests & CAD**<br>Brogan M. Pratt — flywheel geometry and hood design for this season. | **How To Make Flywheel Shooters**<br>Brogan M. Pratt — single wheel, dual wheel, and hooded shooter layouts. |
+
+| [![REV Robotics · Shooter Prototyping](https://i.ytimg.com/vi/eHVtErHj9lg/hqdefault.jpg)](https://www.youtube.com/watch?v=eHVtErHj9lg) | [![PID Control Full Course · Flywheel Tuning](https://i.ytimg.com/vi/KVPdbWcAyUY/hqdefault.jpg)](https://www.youtube.com/watch?v=KVPdbWcAyUY) |
+|:---:|:---:|
+| **REV Robotics · Shooter Prototyping**<br>Gear reduction, motor testing and field tests for a flywheel shooter. | **PID Control Full Course · Flywheel Tuning**<br>Brogan M. Pratt — keep the flywheel at a repeatable RPM for consistent shots. |
+
+---
+
+## Code and controls
+
+The repository has one TeleOp, one finished mechanism class (`drivetrain`) and one empty placeholder (`intakeAndIndex`). This is the full map from gamepad to hardware, plus what is still missing.
+
+| File | Status | What it does today |
+|:---|:---|:---|
+| [`Robot_Control.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot_Control.java) | Working TeleOp | `@TeleOp` class that extends `LinearOpMode`. It calls `drivetrain.init()`, waits for start, then reads the sticks every loop. **A** resets yaw. Holding the **left bumper** calls `driveFieldRelative()`; releasing it calls `driveRobotRelative()`. |
+| [`mechanisms/drivetrain.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/drivetrain.java) | Working | Gets 4 drive motors and the IMU from `hardwareMap`. Sets left motors to `REVERSE`, right motors to `FORWARD`, and all four to `RUN_USING_ENCODER`. Has `setDrivePower()`, `stopDriving()`, `resetYaw()`, `driveRobotRelative()` and `driveFieldRelative()`. |
+| [`mechanisms/intakeAndIndex.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/intakeAndIndex.java) | Empty stub | Contains only the package line and an empty class body. The CAD expects 2 mirrored 6000 RPM motors and 1 Torque Servo with a Servo Hub. |
+| Shooter and turret | Not started | No Java class yet. The CAD expects 1 shooter motor and 3 Torque Servos with 2 Servo Hubs. |
+
+### Gamepad 1 controls right now
+
+| Input | What happens |
+|:---|:---|
+| **Left stick ↑ / ↓** | Drive forward or backward (`-gamepad1.left_stick_y`). |
+| **Left stick ← / →** | Strafe left or right (`gamepad1.left_stick_x`). |
+| **Right stick ← / →** | Rotate left or right (`gamepad1.right_stick_x`). |
+| **A** | Reset IMU yaw to zero. |
+| **Hold left bumper** | Drive field-relative. Release it for robot-relative. |
+| **Intake, indexer, shooter** | **No controls coded yet.** |
+
+### Hardware map names used by the working code
+
+| Device | Name in Robot Controller config |
+|:---|:---|
+| Front left drive motor | `front_left_motor` |
+| Front right drive motor | `front_right_motor` |
+| Back left drive motor | `back_left_motor` |
+| Back right drive motor | `back_right_motor` |
+| IMU | `imu` |
+
+The intake, indexer, shooter and turret device names are not set in code yet. They must match the names in the Robot Controller configuration when those classes are added.
+
+### What is still to build
+
+| Step | Work |
+|:---:|:---|
+| **1** | **Intake and indexer class.** Fill `intakeAndIndex.java` with motor fields, `init()`, intake power, reverse and flower servo position. Add buttons in `Robot_Control.java`. Confirm the device names in the Robot Controller config. |
+| **2** | **Shooter and turret class.** Make a new mechanism class for the flywheel motor, hood servo and turret servos. Use encoder velocity for repeatable shots (PIDF) and a limit or zero routine for the turret. |
+| **3** | **Drive polish and autonomous.** Wire the unused `precision_speed` presets to a button, fix the bumper telemetry text, and add autonomous OpModes later. |
+
+### Watch: FTC Java programming basics
+
+| [![TeleOp Program Structure](https://i.ytimg.com/vi/HurIL-iAeNc/hqdefault.jpg)](https://www.youtube.com/watch?v=HurIL-iAeNc) | [![PID Control in FTC · Tutorial #1](https://i.ytimg.com/vi/zrMFEw8qxLc/hqdefault.jpg)](https://www.youtube.com/watch?v=zrMFEw8qxLc) |
+|:---:|:---:|
+| **TeleOp Program Structure**<br>Brandon Pacewic — LinearOpMode init, loop, and gamepad pattern. | **PID Control in FTC · Tutorial #1**<br>Thermal Equilibrium — the control loop you will want for the flywheel. |
+
+---
+
+## Parts and BOM
+
+These are the exact Onshape BOM rows for the two sub-assemblies, including quantities. “Mirrored” entries are CAD mirror copies of the same physical part.
+
+| 46 | 34 | 80 | 7 / 4 / 3 |
+|:---:|:---:|:---:|:---:|
+| lines · indexer and drivetrain | lines · shooter/turret | lines in total | motors / servos / hubs |
+
+<details>
+<summary><strong>Indexer and drivetrain — 46 rows</strong></summary>
+
+| # | Qty | Part | Details |
+|---:|:---:|---|---|
+| 1 | ×4 | 20T HTD5 Pulley | — |
+| 2 | ×4 | 64T 5M 9mm Wide Belt | — |
+| 3 | ×2 | Drivetrain Motor Plate | — |
+| 4 | ×8 | Drivetrain Motor Standoff | — |
+| 5 | ×8 | Main Standoff | — |
+| 6 | ×2 | Outer Plate | — |
+| 7 | ×2 | Short Spacer | — |
+| 8 | ×12 | 56mm Standoff - 8mm REX | — |
+| 9 | ×18 | 8x14x5mm Bearing - Round Bore (GB) | — |
+| 10 | ×4 | Long Spacer | — |
+| 11 | ×4 | 6000rpm Motor - Bare (GB) | gb · motors |
+| 12 | ×14 | 24T HTD5 Pulley | — |
+| 13 | ×1 | Intake Guide | — |
+| 14 | ×2 | 6000rpm Motor - Bare (GB)-Mirrored | — |
+| 15 | ×1 | Intake Guide - alt | — |
+| 16 | ×2 | Main Plate | — |
+| 17 | ×1 | Ramp | — |
+| 18 | ×1 | Ramp - alt | — |
+| 19 | ×2 | Flower Plate | — |
+| 20 | ×1 | Flower Pulley | — |
+| 21 | ×1 | Flower Ramp | — |
+| 22 | ×4 | Flower Servo Plate | — |
+| 23 | ×1 | Flower Servo Standoff | — |
+| 24 | ×1 | Torque Servo [GB] | — |
+| 25 | ×1 | Servo Hub (GB) | — |
+| 26 | ×8 | chub spacer | — |
+| 27 | ×2 | Control Hub | — |
+| 28 | ×3 | 56mm AluminumShaft - 8mm REX (GB) | — |
+| 29 | ×5 | 48mm Gecko Wheel - 30A (GB) | — |
+| 30 | ×1 | 56mm Steel Shaft - 8mm REX (GB) | — |
+| 31 | ×3 | Vectors | — |
+| 32 | ×3 | Vectors | — |
+| 33 | ×4 | Dual Block (GB) | — |
+| 34 | ×2 | 96mm Mecanum Wheel (Left Slant, 70A Durometer Bearing Supported Rollers) 3213-3606-0002-Mirrored | — |
+| 35 | ×1 | Pollen | — |
+| 36 | ×1 | Quad Block (GB) | — |
+| 37 | ×2 | 1 Hole U-Channel (GB) | — |
+| 38 | ×1 | Front Brace | — |
+| 39 | ×2 | 96mm Mecanum Wheel (Left Slant, 70A Durometer Bearing Supported Rollers) 3213-3606-0002 | PN: 3213-3606-0002 · goBILDA · [product page ↗](https://www.gobilda.com/96mm-mecanum-wheel-set-70a-durometer-bearing-supported-rollers/) |
+| 40 | ×1 | Battery Plate | — |
+| 41 | ×1 | Outside Battery Mount | — |
+| 42 | ×1 | 12V Battery (GB) | — |
+| 43 | ×2 | 30T 5M Belt | — |
+| 44 | ×1 | 80T 2M Belt | — |
+| 45 | ×1 | 150T 2M Belt | — |
+| 46 | ×2 | Swingarm | — |
+
+</details>
+
+<details>
+<summary><strong>Shooter and turret — 34 rows</strong></summary>
+
+| # | Qty | Part | Details |
+|---:|:---:|---|---|
+| 1 | ×12 | Bearing Spacer | — |
+| 2 | ×1 | Spur gear (25 teeth) | — |
+| 3 | ×2 | Spur gear (35 teeth) | — |
+| 4 | ×1 | Spur gear (50 teeth) | — |
+| 5 | ×1 | Turret Gearbox Plate | — |
+| 6 | ×4 | Turret Gearbox Standoff | — |
+| 7 | ×1 | Turret Static Plate | — |
+| 8 | ×2 | Servo Hub (GB) | — |
+| 9 | ×2 | Torque Servo [GB] | — |
+| 10 | ×1 | Torque Servo [GB]-Mirrored | — |
+| 11 | ×8 | Dual Block (GB) | — |
+| 12 | ×3 | 56mm AluminumShaft - 8mm REX (GB) | — |
+| 13 | ×2 | Sonic Hub - 8mm  REX  (GB) | — |
+| 14 | ×1 | 1 Hole U-Channel (GB) | — |
+| 15 | ×1 | bottom ring plate | — |
+| 16 | ×1 | Hood Brace | — |
+| 17 | ×1 | Main Gear | — |
+| 18 | ×1 | Shooter Brace | — |
+| 19 | ×2 | Shooter Main Plate | — |
+| 20 | ×1 | Adjustable Hood | — |
+| 21 | ×1 | Spur gear (30 teeth) | — |
+| 22 | ×1 | Adjustable Hood flipped | — |
+| 23 | ×1 | Static Hood | — |
+| 24 | ×1 | 12t Servo Gear - 25t Spline (GB) | — |
+| 25 | ×1 | Servo Spacer | — |
+| 26 | ×6 | MR74zz assembly | — |
+| 27 | ×12 | f410m assembly | — |
+| 28 | ×1 | 95T 2M Belt | — |
+| 29 | ×1 | 110T 2M Belt | — |
+| 30 | ×4 | 24T HTD5 Pulley | — |
+| 31 | ×1 | 6000rpm Motor - Bare (GB) | gb · motors |
+| 32 | ×1 | 96mm Hogback Wheel (GB) | — |
+| 33 | ×1 | Part 1 | — |
+| 34 | ×10 | 8x14x5mm Bearing - Round Bore (GB) | — |
+
+</details>
+
+<details>
+<summary><strong>Total robot assembly — 2 rows</strong></summary>
+
+| # | Qty | Part | Details |
+|---:|:---:|---|---|
+| 1 | ×1 | shooter/turret | — |
+| 2 | ×1 | indexer and drivetrain | — |
+
+The Total Robot Assembly contains the two sub-assemblies. Expand them in Onshape to see their full BOMs.
+
+</details>
+
+**Notes**
+- “Pollen” is the CAD model of the game piece, not a robot part.
+- Vendor and description fields come from the Onshape BOM. A dash (`—`) means the CAD row has no part number or vendor.
+- For a searchable BOM with tabs and CSV download, open the [HTML guide](docs/robot-guide/index.html).
+
+---
+
+## Onshape CAD and asset index
+
+**Onshape document:** [bensalem ball juggler](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7) (workspace *Main*).
+
+| CAD item | Link |
+|:---|:---|
+| Total Robot Assembly | [Open in Onshape ↗](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/9305a12528e1657b6d90565f) |
+| Indexer and Drivetrain assembly | [Open in Onshape ↗](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/f43c101b578b5742f0ffcb8a) |
+| Shooter and Turret assembly | [Open in Onshape ↗](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/8b9e9f77be902a848f4464c4) |
+| Part Studio: indexer / intake / flower | [Open in Onshape ↗](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/2115514175713aa404eb0c7a) |
+| Part Studio: shooter | [Open in Onshape ↗](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/6efe219d6d539b4ea982708d) |
+| Master sketches / layout | [Open in Onshape ↗](https://cad.onshape.com/documents/46d62bb56122ce5bc5e441cb/w/e87792f018e93ca3ca5eb7a7/e/a7f0852f64ac7394ed8e6d64) |
+
+### All visuals in this guide
+
+| Asset | File |
+|:---|:---|
+| Full robot CAD render | [`docs/robot-guide/images/robot-overview.png`](docs/robot-guide/images/robot-overview.png) |
+| Indexer and drivetrain CAD view | [`docs/robot-guide/images/indexer-drivetrain.png`](docs/robot-guide/images/indexer-drivetrain.png) |
+| Intake and indexer CAD close-up | [`docs/robot-guide/images/intake-indexer-closeup.png`](docs/robot-guide/images/intake-indexer-closeup.png) |
+| Shooter and turret CAD view | [`docs/robot-guide/images/shooter-turret.png`](docs/robot-guide/images/shooter-turret.png) |
+| Top-down robot blueprint (SVG) | [`docs/robot-guide/images/robot-blueprint.svg`](docs/robot-guide/images/robot-blueprint.svg) |
+| Robot-relative vs. field-relative drive (SVG) | [`docs/robot-guide/images/field-vs-robot-relative.svg`](docs/robot-guide/images/field-vs-robot-relative.svg) |
+| Five-station ball path (SVG) | [`docs/robot-guide/images/ball-path.svg`](docs/robot-guide/images/ball-path.svg) |
+| Shooter and turret anatomy (SVG) | [`docs/robot-guide/images/shooter-anatomy.svg`](docs/robot-guide/images/shooter-anatomy.svg) |
+| YouTube video previews (15 videos) | Shown in each section above and in the [HTML guide](docs/robot-guide/index.html) |
+
+**Sources and credits**
+- CAD images, part lists, quantities, feature names and design variables come from the Onshape document “bensalem ball juggler” (workspace *Main*), captured December 23, 2026.
+- Code details describe the TeamCode at commit `b063e17` (“First program”).
+- All 15 videos are hosted by YouTube and belong to their creators. The preview images are loaded from YouTube. Click a preview to watch the video on YouTube.
+- For in-page video playback, sliders and BOM search, serve the guide locally with `python -m http.server --directory docs/robot-guide 8000`, then open `http://localhost:8000`.
+
+---
+
+<sub>Below is the original FTC Robot Controller SDK README.</sub>
+
 ## NOTICE
 
 This repository contains the public FTC SDK for the BIOBUZZ (2026-2027) competition season.
