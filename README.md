@@ -44,7 +44,6 @@ Every match, the robot repeats one loop: **drive** to a pollen cluster, **collec
 | **Drivetrain** | **Intake** | **Flower indexer** | **Turret and shooter** |
 | Four mecanum wheels on four 6000 RPM motors, with an IMU for field-relative driving. | An open guide and ramp funnel pollen from the floor into the robot using two 6000 RPM motors. | Five 48 mm Gecko wheels form the “flower”. A servo-driven plate moves the balls. | A 6000 RPM flywheel, adjustable hood, gear train and three Torque Servos aim and launch pollen. |
 
-![Top-down robot blueprint: four mecanum wheels at the corners, intake guide at the front, flower indexer in the middle, turret and shooter at the rear, with labeled callouts](docs/robot-guide/images/robot-blueprint.svg)
 
 **How the systems connect in the current code**
 
