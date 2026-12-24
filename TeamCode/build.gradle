@@ -22,8 +22,14 @@ android {
     packagingOptions {
         jniLibs.useLegacyPackaging true
     }
+
+    // Lets the desktop unit tests run without a robot.
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
 }
 
 dependencies {
     implementation project(':FtcRobotController')
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -50,13 +50,14 @@ Every match, the robot repeats one loop: **drive** to a pollen cluster, **collec
 
 ```mermaid
 flowchart LR
-    G["Gamepad 1<br/>sticks · A · left bumper"] --> O["Robot_Control.java<br/>TeleOp loop"]
-    O --> D["drivetrain.java<br/>working"]
-    O -.-> I["intakeAndIndex.java<br/>empty stub"]
-    O -.-> S["shooter + turret<br/>no Java class yet"]
+    G1["Gamepad 1<br/>driver: sticks · A · LB · RB · LT"] --> O["Robot_Control.java<br/>TeleOp loop"]
+    G2["Gamepad 2<br/>operator: triggers · bumpers · sticks"] --> O
+    O --> D["drivetrain.java<br/>state machine"]
+    O --> I["intakeAndIndex.java<br/>state machine"]
+    O --> S["shooterTurret.java<br/>state machine"]
     D --> DH["4 drive motors + IMU"]
-    I -.-> IH["CAD: 2 motors + 1 servo"]
-    S -.-> SH["CAD: 1 motor + 3 servos"]
+    I --> IH["2 intake motors + flower servo"]
+    S --> SH["flywheel motor + turret servo + 2 hood servos"]
 ```
 
 **Key CAD design variables**
@@ -91,11 +92,11 @@ Four independent wheels let the robot move forward, strafe sideways and rotate a
 | **Drive parts** | 4× 20T HTD5 pulleys and 4× 64T 5M belts. |
 | **Encoders** | All four motors use `RUN_USING_ENCODER`. |
 | **IMU** | Control Hub IMU with the logo facing `UP` and USB facing `FORWARD`. Press **A** to reset yaw to zero. |
-| **Speed presets** | `precision_speed = 0.5` and `super_precision_speed = 0.333` exist in `drivetrain.java`, but no button uses them yet. |
+| **Speed presets** | Hold **right bumper** for `PRECISION_SPEED = 0.5`, or **left trigger** for `SUPER_PRECISION_SPEED = 0.333`. |
 
 ### How the wheels get their power
 
-The method `driveRobotRelative(forward, right, rotate)` mixes the three stick inputs into four wheel powers. Then it scales all four powers down together, so no wheel gets more than 1.0.
+The static method `wheelPowers(forward, right, rotate, maxSpeed)` mixes the three stick inputs into four wheel powers. Then it scales all four powers down together, so no wheel gets more than `maxSpeed`.
 
 ```text
 FrontLeft  = forward + right + rotate      FrontRight = forward - right - rotate
@@ -120,20 +121,19 @@ output   = maxSpeed × raw / maxPower
 
 ![Two diagrams comparing robot-relative drive, where pushing forward moves toward the robot's nose, and field-relative drive, where pushing forward always moves toward the far wall](docs/robot-guide/images/field-vs-robot-relative.svg)
 
-The field-relative method rotates the stick vector by the robot yaw from the IMU, then calls the normal mecanum mixer:
+The field-relative method rotates the stick vector by the robot yaw from the IMU, then passes it to the normal mecanum mixer:
 
 ```java
 // mechanisms/drivetrain.java
-double theta = Math.atan2(forward, right);
-double r = Math.hypot(right, forward);
-theta = AngleUnit.normalizeRadians(theta -
-        imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
-double newForward = r * Math.sin(theta);
-double newRight = r * Math.cos(theta);
-driveRobotRelative(newForward, newRight, rotate);
+static double[] toRobotRelative(double forward, double right, double yawRadians) {
+    double theta = Math.atan2(forward, right);
+    double r = Math.hypot(right, forward);
+    theta = AngleUnit.normalizeRadians(theta - yawRadians);
+    return new double[]{r * Math.sin(theta), r * Math.cos(theta)};
+}
 ```
 
-> **⚠️ Text vs. code:** the telemetry line says “Hold left bumper to drive in robot relative”, but the `if (gamepad1.left_bumper)` branch actually calls `driveFieldRelative()`. The code behavior is the useful one. The on-screen text should be updated.
+> **Drive states:** `update()` picks `IDLE`, `ROBOT_RELATIVE` or `FIELD_RELATIVE` every loop. Stick values below 0.05 count as zero. The old telemetry mismatch is fixed: the text and the code now agree.
 
 ### Watch: mecanum drive explained
 
@@ -214,16 +214,17 @@ The scoring module sits on top of the frame. One 6000 RPM motor spins a 96 mm Ho
 
 ## Code and controls
 
-The repository has one TeleOp, one finished mechanism class (`drivetrain`) and one empty placeholder (`intakeAndIndex`). This is the full map from gamepad to hardware, plus what is still missing.
+The repository has one TeleOp and one state-machine class for each subsystem. The robot code uses only the FTC SDK (`RobotCore`, `Hardware` and `FtcCommon`) and the Java standard library. No third-party robot libraries are used.
 
-| File | Status | What it does today |
+| File | Status | What it does |
 |:---|:---|:---|
-| [`Robot_Control.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot_Control.java) | Working TeleOp | `@TeleOp` class that extends `LinearOpMode`. It calls `drivetrain.init()`, waits for start, then reads the sticks every loop. **A** resets yaw. Holding the **left bumper** calls `driveFieldRelative()`; releasing it calls `driveRobotRelative()`. |
-| [`mechanisms/drivetrain.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/drivetrain.java) | Working | Gets 4 drive motors and the IMU from `hardwareMap`. Sets left motors to `REVERSE`, right motors to `FORWARD`, and all four to `RUN_USING_ENCODER`. Has `setDrivePower()`, `stopDriving()`, `resetYaw()`, `driveRobotRelative()` and `driveFieldRelative()`. |
-| [`mechanisms/intakeAndIndex.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/intakeAndIndex.java) | Empty stub | Contains only the package line and an empty class body. The CAD expects 2 mirrored 6000 RPM motors and 1 Torque Servo with a Servo Hub. |
-| Shooter and turret | Not started | No Java class yet. The CAD expects 1 shooter motor and 3 Torque Servos with 2 Servo Hubs. |
+| [`Robot_Control.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot_Control.java) | Working TeleOp | `@TeleOp` class that extends `LinearOpMode`. It creates `drivetrain`, `intakeAndIndex` and `shooterTurret`, calls `init()` on each, waits for start, then runs one loop: gamepad 1 → drivetrain, gamepad 2 → shooter and intake, telemetry, `telemetry.update()`. At the end it calls `stop()` on all three subsystems. |
+| [`mechanisms/drivetrain.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/drivetrain.java) | State machine | States: `DISABLED`, `IDLE`, `ROBOT_RELATIVE`, `FIELD_RELATIVE`. `update(forward, right, rotate, fieldRelative, precision, superPrecision)` selects the state and applies the four wheel powers. `wheelPowers(...)` is a static mixer; `toRobotRelative(...)` does the IMU yaw rotation. |
+| [`mechanisms/intakeAndIndex.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/intakeAndIndex.java) | State machine | States: `DISABLED`, `IDLE`, `INTAKING`, `FEEDING`, `REVERSING`. Commands come from `requestIntake()`, `requestFeed()`, `requestReverse()` and `requestIdle()`. It drives 2 intake motors and the flower servo. |
+| [`mechanisms/shooterTurret.java`](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/mechanisms/shooterTurret.java) | State machine | States: `DISABLED`, `IDLE`, `SPINNING_UP`, `READY`, `FAULT`. The flywheel uses `DcMotorEx.setVelocity()` (the velocity PID controller built into the SDK). `aim(turretInput, hoodInput)` moves the turret and hood servos inside safe limits. |
+| [`StateMachineTest.java`](TeamCode/src/test/java/org/firstinspires/ftc/teamcode/mechanisms/StateMachineTest.java) | Desktop unit tests | 7 JUnit tests for the state tables, the mecanum mixer and the field-relative rotation. They run on a computer and need no robot. |
 
-### Gamepad 1 controls right now
+### Gamepad 1 controls (driver)
 
 | Input | What happens |
 |:---|:---|
@@ -231,10 +232,30 @@ The repository has one TeleOp, one finished mechanism class (`drivetrain`) and o
 | **Left stick ← / →** | Strafe left or right (`gamepad1.left_stick_x`). |
 | **Right stick ← / →** | Rotate left or right (`gamepad1.right_stick_x`). |
 | **A** | Reset IMU yaw to zero. |
-| **Hold left bumper** | Drive field-relative. Release it for robot-relative. |
-| **Intake, indexer, shooter** | **No controls coded yet.** |
+| **Hold left bumper** | Field-relative drive (`FIELD_RELATIVE`). Release it for robot-relative (`ROBOT_RELATIVE`). |
+| **Hold right bumper** | Precision drive, speed limit 0.50 (`PRECISION_SPEED`). |
+| **Hold left trigger** | Super-precision drive, speed limit 0.333 (`SUPER_PRECISION_SPEED`). |
 
-### Hardware map names used by the working code
+### Gamepad 2 controls (operator)
+
+| Input | What happens |
+|:---|:---|
+| **Hold left trigger** | Intake on (`INTAKING`). |
+| **Hold right trigger** | Feed balls (`FEEDING`), but only while the flywheel is `READY`. |
+| **Hold left bumper** | Reverse the intake to clear a jam (`REVERSING`). |
+| **Hold right bumper** | Spin up the flywheel (`SPINNING_UP` → `READY`). Release it to stop. |
+| **Right stick ← / →** | Turn the turret. |
+| **Left stick ↑ / ↓** | Move the hood angle up or down. |
+
+### State machines at a glance
+
+| Subsystem | States | Transitions | Safety behavior |
+|:---|:---|:---|:---|
+| **Drivetrain** | `DISABLED`, `IDLE`, `ROBOT_RELATIVE`, `FIELD_RELATIVE` | Stick input above 0.05 leaves `IDLE`; left bumper selects `FIELD_RELATIVE`; no input returns to `IDLE`. | `DISABLED` ignores all input. `IDLE` sets all wheel power to zero. |
+| **Intake and indexer** | `DISABLED`, `IDLE`, `INTAKING`, `FEEDING`, `REVERSING` | Each command moves to its state; `requestIdle()` returns to `IDLE`. | `DISABLED` never leaves `DISABLED`. Motors stop in `IDLE`. |
+| **Shooter and turret** | `DISABLED`, `IDLE`, `SPINNING_UP`, `READY`, `FAULT` | `SPINNING_UP` → `READY` when the flywheel holds 4000 RPM ± 150 RPM for 0.15 s. A speed drop → `SPINNING_UP`. A 3 s timeout → `FAULT`. | `FAULT` cuts motor power and needs the spin-up button released before a new try. Feed is blocked until `READY`. |
+
+### Hardware map names used by the code
 
 | Device | Name in Robot Controller config |
 |:---|:---|
@@ -243,16 +264,33 @@ The repository has one TeleOp, one finished mechanism class (`drivetrain`) and o
 | Back left drive motor | `back_left_motor` |
 | Back right drive motor | `back_right_motor` |
 | IMU | `imu` |
+| Intake left motor | `intake_left_motor` |
+| Intake right motor | `intake_right_motor` |
+| Flower servo | `flower_servo` |
+| Flywheel motor | `shooter_motor` |
+| Turret servo | `turret_servo` |
+| Left hood servo | `hood_left_servo` |
+| Right hood servo | `hood_right_servo` |
 
-The intake, indexer, shooter and turret device names are not set in code yet. They must match the names in the Robot Controller configuration when those classes are added.
+The intake, indexer, shooter and turret names are new. Add them to the Robot Controller configuration, or change the name constants at the top of each mechanism class. The CAD has three Torque Servos in the shooter: the code uses one as the turret servo and a mirrored pair as the hood servos. Change the names if the wiring is different.
 
-### What is still to build
+### Build and test
+
+`TeamCode/build.gradle` adds JUnit for desktop unit tests. To compile the robot code and run the 7 tests:
+
+```bash
+./gradlew :TeamCode:compileDebugJavaWithJavac
+./gradlew :TeamCode:testDebugUnitTest
+```
+
+### What is still to tune on the robot
 
 | Step | Work |
 |:---:|:---|
-| **1** | **Intake and indexer class.** Fill `intakeAndIndex.java` with motor fields, `init()`, intake power, reverse and flower servo position. Add buttons in `Robot_Control.java`. Confirm the device names in the Robot Controller config. |
-| **2** | **Shooter and turret class.** Make a new mechanism class for the flywheel motor, hood servo and turret servos. Use encoder velocity for repeatable shots (PIDF) and a limit or zero routine for the turret. |
-| **3** | **Drive polish and autonomous.** Wire the unused `precision_speed` presets to a button, fix the bumper telemetry text, and add autonomous OpModes later. |
+| **1** | **Check the hardware config.** Add the 7 new device names to the Robot Controller configuration. Flip `RIGHT_MOTOR_REVERSED`, `FLOWER_SERVO_REVERSED`, `SHOOTER_MOTOR_REVERSED`, `TURRET_SERVO_REVERSED` or `HOOD_RIGHT_SERVO_REVERSED` if a motor or servo moves the wrong way. |
+| **2** | **Tune the set points.** Check the flower servo positions (`0.50` center is the safe start), the turret and hood limits, and the flywheel target. `TARGET_RPM = 4000` is measured at the motor shaft by the 28-tick encoder. |
+| **3** | **Tune the flywheel loop.** The code uses the SDK velocity PIDF with its default gains. If the speed is slow or oscillates, tune it with `shooterMotor.setVelocityPIDFCoefficients(p, i, d, f)` and telemetry or a dashboard. |
+| **4** | **Add autonomous later.** The state machine classes are ready to reuse in autonomous OpModes. |
 
 ### Watch: FTC Java programming basics
 
@@ -414,7 +452,7 @@ The Total Robot Assembly contains the two sub-assemblies. Expand them in Onshape
 
 **Sources and credits**
 - CAD images, part lists, quantities, feature names and design variables come from the Onshape document “bensalem ball juggler” (workspace *Main*), captured December 23, 2026.
-- Code details describe the TeamCode at commit `b063e17` (“First program”).
+- Code details describe the state-machine TeamCode in this repository (updated after commit `61f4654`).
 - All 15 videos are hosted by YouTube and belong to their creators. The preview images are loaded from YouTube. Click a preview to watch the video on YouTube.
 - For in-page video playback, sliders and BOM search, serve the guide locally with `python -m http.server --directory docs/robot-guide 8000`, then open `http://localhost:8000`.
 
